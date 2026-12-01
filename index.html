@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上智大学フリークス | チーム分けマネージャー</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-hover: #263349;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --handler-badge: #818cf8;
+      --middle-badge: #34d399;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #0f172a;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .role-tag.admin {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 8px 14px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-panel-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #052e16;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Layout Container */
+    .app-container {
+      display: flex;
+      flex: 1;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Left Vertical Navigation */
+    nav.sidebar {
+      width: 225px;
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      text-align: left;
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .nav-admin-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    .nav-admin-badge.unlocked {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Main Content Area */
+    main.content {
+      flex: 1;
+      padding: 22px;
+      overflow-x: hidden;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Forms */
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Participant Selection Grid */
+    .attendance-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .attendance-summary {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-main);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .attendance-summary strong {
+      color: var(--accent);
+    }
+
+    .member-check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .member-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .member-check-item.checked {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    .member-check-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .member-check-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .member-check-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .member-check-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pos-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .pos-H {
+      background: rgba(129, 140, 248, 0.2);
+      color: #a5b4fc;
+    }
+
+    .pos-M {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+    }
+
+    /* Team Generation Action Bar */
+    .generate-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .theme-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-main);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-selector span {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .theme-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      border: 1px solid transparent;
+    }
+
+    .theme-btn.white-opt {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .theme-btn.yellow-opt {
+      background: #facc15;
+      color: #1e1b04;
+    }
+
+    .theme-btn.active-theme {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Team Board (White or Yellow Background) */
+    .team-board-wrapper {
+      border-radius: 14px;
+      padding: 20px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .team-board-wrapper.board-white {
+      background-color: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+    }
+
+    .team-board-wrapper.board-yellow {
+      background-color: #fef08a;
+      color: #1c1917;
+      border: 2px solid #eab308;
+    }
+
+    .board-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .board-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .board-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric-chip {
+      background: rgba(15, 23, 42, 0.08);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .teams-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .team-col {
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid rgba(15, 23, 42, 0.15);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .team-col.team-black {
+      border-top: 6px solid #0f172a;
+    }
+
+    .team-col.team-white-side {
+      border-top: 6px solid #64748b;
+    }
+
+    .team-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .team-name-label {
+      font-size: 17px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bibs-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .bibs-dot.black {
+      background: #0f172a;
+    }
+
+    .bibs-dot.white {
+      background: #ffffff;
+      border: 2px solid #334155;
+    }
+
+    .team-stats-box {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .pos-group-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      margin: 10px 0 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Rectangular Member Cards */
+    .rect-card-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .player-rect {
+      background: #ffffff;
+      border: 2px solid #1e293b;
+      border-radius: 6px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+
+    .player-rect:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .player-rect.selected-swap {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+    }
+
+    .player-rect-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-rect-meta {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rect-pos {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    .rect-pos.H {
+      background: #4f46e5;
+    }
+
+    .rect-pos.M {
+      background: #059669;
+    }
+
+    .rect-score {
+      font-size: 12px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .board-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 2px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .swap-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Member Table (Admin Only) */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .score-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-bar {
+      width: 80px;
+      height: 8px;
+      background: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #6366f1);
+    }
+
+    /* History Cards */
+    .history-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-teams {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .history-team-box {
+      background: var(--bg-panel);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .history-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .history-tag {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .app-container {
+        flex-direction: column;
+      }
+      nav.sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px;
+      }
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 12px;
+      }
+      .sidebar-footer {
+        display: none;
+      }
+      .teams-columns,
+      .history-teams {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">UF</div>
+      <div class="brand-title">
+        <h1>上智大学フリークス チーム分け</h1>
+        <span>10段階実力均等化 × 履歴シャッフル対応</span>
+      </div>
+    </div>
+
+    <div class="auth-bar">
+      <span class="role-tag" id="adminStatusTag">一般閲覧モード</span>
+      <button class="btn-secondary btn-sm" id="lockAdminBtn" style="display: none;">🔒 管理者ロック</button>
+    </div>
+  </header>
+
+  <div class="app-container">
+    <!-- Left Vertical Navigation -->
+    <nav class="sidebar" id="sidebarNav">
+      <button class="nav-item active" data-tab="tab-generator">
+        ⚡ チーム分け
+      </button>
+      <button class="nav-item" data-tab="tab-history">
+        📜 履歴一覧
+      </button>
+      <button class="nav-item" data-tab="tab-members" id="navMembersTab">
+        <span id="navMemberIcon">🔒</span> メンバー一覧 <span class="nav-admin-badge" id="navAdminBadge">要認証</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div>・実力値: 1〜10の10段階評価</div>
+        <div>・履歴から連続同チームを自動回避</div>
+        <div>・保存基準: 日本標準時 (JST)</div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content">
+
+      <!-- TAB 1: TEAM GENERATOR -->
+      <section class="tab-pane active" id="tab-generator">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">1. 本日の参加メンバーを選択</div>
+            <div class="attendance-controls">
+              <button class="btn-secondary btn-sm" id="selectAllBtn">全員選択</button>
+              <button class="btn-secondary btn-sm" id="deselectAllBtn">全解除</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;">
+            <input type="text" id="searchParticipantInput" placeholder="名前で検索..." style="max-width: 220px;" />
+            <div class="attendance-summary" id="attendanceSummary">
+              選択中: <strong>0名</strong>（ハンド: 0名 / ミドル: 0名）
+            </div>
+          </div>
+
+          <div class="member-check-grid" id="participantCheckGrid"></div>
+
+          <div class="generate-bar">
+            <div class="theme-selector">
+              <span>結果ボード背景:</span>
+              <button type="button" class="theme-btn white-opt active-theme" id="bgWhiteBtn">白 (WHITE)</button>
+              <button type="button" class="theme-btn yellow-opt" id="bgYellowBtn">黄色 (YELLOW)</button>
+            </div>
+
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-primary" id="generateTeamsBtn" style="padding: 10px 18px; font-size: 14px;">
+                🎲 実力均等・履歴考慮でチーム作成
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Board -->
+        <div id="teamResultArea" style="display: none;">
+          <div class="team-board-wrapper board-white" id="teamBoardWrapper">
+            <div class="board-top-bar">
+              <div class="board-title">
+                <span>📋 チーム分け結果</span>
+                <span id="boardTimestamp" style="font-size: 12px; font-weight: 600; opacity: 0.75;"></span>
+              </div>
+              <div class="board-metrics" id="boardMetrics"></div>
+            </div>
+
+            <div class="teams-columns">
+              <!-- BLACK TEAM -->
+              <div class="team-col team-black">
+                <div class="team-col-header">
+                  <div class="team-name-label">
+                    <span class="bibs-dot black"></span>
+                    <span>黒チーム (BLACK)</span>
+                  </div>
+                  <div class="team-stats-box" id="blackStatsBox"></div>
+                </div>
+
+                <div class="pos-group-label">
+                  <span>ハンドラー (HANDLER)</span>
+                  <span id="blackHandlerStat"></span>
+                </div>
+                <div class="rect-card-list" id="blackHandlerList"></div>
+
+                <div class="pos-group-label">
+                  <span>ミドル (MIDDLE)</span>
+                  <span id="blackMiddleStat"></span>
+                </div>
+                <div class="rect-card-list" id="blackMiddleList"></div>
+              </div>
+
+              <!-- WHITE TEAM -->
+              <div class="team-col team-white-side">
+                <div class="team-col-header">
+                  <div class="team-name-label">
+                    <span class="bibs-dot white"></span>
+                    <span>白チーム (WHITE)</span>
+                  </div>
+                  <div class="team-stats-box" id="whiteStatsBox"></div>
+                </div>
+
+                <div class="pos-group-label">
+                  <span>ハンドラー (HANDLER)</span>
+                  <span id="whiteHandlerStat"></span>
+                </div>
+                <div class="rect-card-list" id="whiteHandlerList"></div>
+
+                <div class="pos-group-label">
+                  <span>ミドル (MIDDLE)</span>
+                  <span id="whiteMiddleStat"></span>
+                </div>
+                <div class="rect-card-list" id="whiteMiddleList"></div>
+              </div>
+            </div>
+
+            <div class="board-actions">
+              <div class="swap-hint" id="swapHintText">
+                💡 ヒント: 2人の長方形カードを順番にタップすると手動でメンバーを入れ替えられます
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-secondary" id="copyLineBtn">📋 LINE共有用コピー</button>
+                <button class="btn-success" id="saveHistoryBtn">💾 この結果を履歴に保存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HISTORY -->
+      <section class="tab-pane" id="tab-history">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📜 チーム分け履歴（直近履歴は次回シャッフルに自動反映）</div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn-danger btn-sm" id="clearHistoryBtn" style="display: none;">履歴を全削除</button>
+            </div>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+            ※「履歴に保存」された直近のチーム分けデータを参照し、同じペアが連続して同じチームにならないようペナルティ計算を行います。
+          </p>
+          <div id="historyListContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MEMBERS (ADMIN PASSWORD PROTECTED) -->
+      <section class="tab-pane" id="tab-members">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🛡️ メンバー登録</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-secondary btn-sm" id="exportJsonBtn">📤 JSON書き出し</button>
+              <button class="btn-secondary btn-sm" id="importJsonBtn">📥 JSON復元</button>
+              <input type="file" id="importJsonFile" accept=".json" style="display: none;" />
+              <button class="btn-danger btn-sm" id="adminResetAllBtn">⚠️ 初期データへリセット</button>
+            </div>
+          </div>
+
+          <form id="addMemberForm" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 18px; background: var(--bg-main); padding: 14px; border-radius: 10px; border: 1px solid var(--border);">
+            <div style="flex: 1; min-width: 150px;">
+              <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">名前</label>
+              <input type="text" id="newMemberName" placeholder="例: 中島 和亮" required style="width: 100%;" />
+            </div>
+            <div style="width: 130px;">
+              <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">ポジション</label>
+              <select id="newMemberPos" style="width: 100%;">
+                <option value="H">ハンド (H)</option>
+                <option value="M" selected>ミドル (M)</option>
+              </select>
+            </div>
+            <div style="width: 130px;">
+              <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">実力数値 (1〜10)</label>
+              <input type="number" id="newMemberScore" min="1" max="10" value="5" required style="width: 100%;" />
+            </div>
+            <button type="submit" class="btn-primary">＋ メンバー追加</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>名前</th>
+                  <th>ポジション</th>
+                  <th>実力数値 (1〜10)</th>
+                  <th style="text-align: right;">操作</th>
+                </tr>
+              </thead>
+              <tbody id="memberTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Password Prompt Modal for Members Tab -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal">
+      <h3>🔒 管理者パスワード入力</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+        「メンバー一覧」を開くには管理者パスワードを入力してください。
+      </p>
+      <form id="passwordForm">
+        <div class="form-group">
+          <label>パスワード（初期値: freaks2026）</label>
+          <input type="password" id="adminPassInput" placeholder="パスワードを入力..." required autocomplete="current-password" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closePasswordModalBtn">キャンセル</button>
+          <button type="submit" class="btn-primary">認証して開く</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Member Modal -->
+  <div class="modal-backdrop" id="editMemberModal">
+    <div class="modal">
+      <h3>メンバー情報の編集</h3>
+      <input type="hidden" id="editMemberId" />
+      <div class="form-group">
+        <label>名前</label>
+        <input type="text" id="editMemberName" required />
+      </div>
+      <div class="form-group">
+        <label>ポジション</label>
+        <select id="editMemberPos">
+          <option value="H">ハンド (H)</option>
+          <option value="M">ミドル (M)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>実力数値 (1〜10)</label>
+        <input type="number" id="editMemberScore" min="1" max="10" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="closeEditModalBtn">キャンセル</button>
+        <button type="button" class="btn-primary" id="saveEditMemberBtn">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // Constants & Storage Keys
+      // ==========================================
+      const STORAGE_KEYS = {
+        MEMBERS: "freaks_team_divider_members_v1",
+        HISTORY: "freaks_team_divider_history_v1",
+        BOARD_BG: "freaks_team_divider_bg_v1"
+      };
+
+      const ADMIN_PASSCODE = "freaks2026";
+
+      // Initial Sample Members (10-point scale)
+      const DEFAULT_MEMBERS = [
+        { id: "m1", name: "中島 和亮", pos: "M", score: 8 },
+        { id: "m2", name: "Stone", pos: "H", score: 9 },
+        { id: "m3", name: "茂木 祐樹", pos: "H", score: 8 },
+        { id: "m4", name: "萬徳 隼人", pos: "M", score: 7 },
+        { id: "m5", name: "蓮見 唯斗", pos: "H", score: 7 },
+        { id: "m6", name: "太田 賢志", pos: "M", score: 8 },
+        { id: "m7", name: "佐々木 陽向", pos: "M", score: 6 },
+        { id: "m8", name: "高橋 陸", pos: "H", score: 6 },
+        { id: "m9", name: "伊藤 颯太", pos: "M", score: 5 },
+        { id: "m10", name: "渡辺 健太", pos: "H", score: 5 },
+        { id: "m11", name: "小林 翼", pos: "M", score: 4 },
+        { id: "m12", name: "加藤 蓮", pos: "M", score: 3 }
+      ];
+
+      // ==========================================
+      // State
+      // ==========================================
+      let members = [];
+      let history = [];
+      let selectedIds = new Set();
+      let isAdminUnlocked = false; // Unlocked after entering password on Members tab
+      let boardBg = "white"; // "white" or "yellow"
+      let currentResult = null;
+      let swapSelection = null;
+
+      // ==========================================
+      // JST Date Utility
+      // ==========================================
+      function getJSTString() {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat("ja-JP", {
+          timeZone: "Asia/Tokyo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+        return formatter.format(now);
+      }
+
+      function getJSTDateOnly() {
+        return getJSTString().split(" ")[0];
+      }
+
+      // ==========================================
+      // Toast Notification
+      // ==========================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2600);
+      }
+
+      // ==========================================
+      // Persistence
+      // ==========================================
+      function loadData() {
+        try {
+          const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
+          members = rawMembers ? JSON.parse(rawMembers) : [...DEFAULT_MEMBERS];
+          if (!Array.isArray(members) || members.length === 0) {
+            members = [...DEFAULT_MEMBERS];
+          }
+        } catch {
+          members = [...DEFAULT_MEMBERS];
+        }
+
+        try {
+          const rawHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+          history = rawHistory ? JSON.parse(rawHistory) : [];
+          if (!Array.isArray(history)) history = [];
+        } catch {
+          history = [];
+        }
+
+        const savedBg = localStorage.getItem(STORAGE_KEYS.BOARD_BG);
+        if (savedBg === "white" || savedBg === "yellow") {
+          boardBg = savedBg;
+        }
+
+        members.forEach(m => selectedIds.add(m.id));
+      }
+
+      function saveMembers() {
+        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(members));
+      }
+
+      function saveHistory() {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+      }
+
+      // ==========================================
+      // Admin Unlock UI State
+      // ==========================================
+      function updateAdminUI() {
+        const statusTag = document.getElementById("adminStatusTag");
+        const lockBtn = document.getElementById("lockAdminBtn");
+        const navIcon = document.getElementById("navMemberIcon");
+        const navBadge = document.getElementById("navAdminBadge");
+        const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+        if (isAdminUnlocked) {
+          statusTag.textContent = "管理者認証済み";
+          statusTag.classList.add("admin");
+          lockBtn.style.display = "inline-flex";
+          navIcon.textContent = "🔓";
+          navBadge.textContent = "認証済";
+          navBadge.classList.add("unlocked");
+          clearHistoryBtn.style.display = "inline-flex";
+        } else {
+          statusTag.textContent = "一般閲覧モード";
+          statusTag.classList.remove("admin");
+          lockBtn.style.display = "none";
+          navIcon.textContent = "🔒";
+          navBadge.textContent = "要認証";
+          navBadge.classList.remove("unlocked");
+          clearHistoryBtn.style.display = "none";
+
+          if (document.getElementById("tab-members").classList.contains("active")) {
+            activateTabDOM("tab-generator");
+          }
+        }
+      }
+
+      // ==========================================
+      // Navigation Tabs (Password gate on Members tab)
+      // ==========================================
+      function handleTabRequest(tabId) {
+        if (tabId === "tab-members" && !isAdminUnlocked) {
+          const modal = document.getElementById("passwordModal");
+          const input = document.getElementById("adminPassInput");
+          input.value = "";
+          modal.classList.add("open");
+          setTimeout(() => input.focus(), 50);
+          return;
+        }
+        activateTabDOM(tabId);
+      }
+
+      function activateTabDOM(tabId) {
+        document.querySelectorAll(".nav-item").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-pane").forEach(pane => {
+          pane.classList.toggle("active", pane.id === tabId);
+        });
+
+        if (tabId === "tab-history") renderHistory();
+        if (tabId === "tab-members") renderMembersTable();
+      }
+
+      // ==========================================
+      // Board Background Toggle (White / Yellow)
+      // ==========================================
+      function applyBoardBackground(bg) {
+        boardBg = bg;
+        localStorage.setItem(STORAGE_KEYS.BOARD_BG, bg);
+
+        const wrapper = document.getElementById("teamBoardWrapper");
+        const whiteBtn = document.getElementById("bgWhiteBtn");
+        const yellowBtn = document.getElementById("bgYellowBtn");
+
+        wrapper.classList.remove("board-white", "board-yellow");
+        wrapper.classList.add(bg === "yellow" ? "board-yellow" : "board-white");
+
+        whiteBtn.classList.toggle("active-theme", bg === "white");
+        yellowBtn.classList.toggle("active-theme", bg === "yellow");
+      }
+
+      // ==========================================
+      // Participant Checklist Rendering
+      // ==========================================
+      function renderParticipantGrid() {
+        const grid = document.getElementById("participantCheckGrid");
+        const keyword = document.getElementById("searchParticipantInput").value.trim().toLowerCase();
+
+        const sorted = [...members].sort((a, b) => {
+          if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
+          return b.score - a.score;
+        });
+
+        grid.innerHTML = "";
+        sorted.forEach(m => {
+          if (keyword && !m.name.toLowerCase().includes(keyword)) return;
+
+          const isChecked = selectedIds.has(m.id);
+          const item = document.createElement("label");
+          item.className = `member-check-item ${isChecked ? "checked" : ""}`;
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = isChecked;
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+              selectedIds.add(m.id);
+              item.classList.add("checked");
+            } else {
+              selectedIds.delete(m.id);
+              item.classList.remove("checked");
+            }
+            updateAttendanceSummary();
+          });
+
+          const info = document.createElement("div");
+          info.className = "member-check-info";
+
+          const nameDiv = document.createElement("div");
+          nameDiv.className = "member-check-name";
+          nameDiv.textContent = m.name;
+
+          const metaDiv = document.createElement("div");
+          metaDiv.className = "member-check-meta";
+          const posBadge = `<span class="pos-pill pos-${m.pos}">${m.pos === "H" ? "ハンド" : "ミドル"}</span>`;
+          const scoreText = isAdminUnlocked ? `<span>実力: ${m.score}</span>` : "";
+          metaDiv.innerHTML = `${posBadge}${scoreText}`;
+
+          info.appendChild(nameDiv);
+          info.appendChild(metaDiv);
+
+          item.appendChild(checkbox);
+          item.appendChild(info);
+          grid.appendChild(item);
+        });
+
+        updateAttendanceSummary();
+      }
+
+      function updateAttendanceSummary() {
+        const activeMembers = members.filter(m => selectedIds.has(m.id));
+        const hCount = activeMembers.filter(m => m.pos === "H").length;
+        const mCount = activeMembers.filter(m => m.pos === "M").length;
+
+        document.getElementById("attendanceSummary").innerHTML =
+          `選択中: <strong>${activeMembers.length}名</strong>（ハンド: ${hCount}名 / ミドル: ${mCount}名）`;
+      }
+
+      // ==========================================
+      // Team Balancing & Anti-Repetition Algorithm
+      // ==========================================
+      function buildRecentTeammatePenaltyMap() {
+        const penaltyMap = new Map();
+        const recent = history.slice(0, 5);
+
+        recent.forEach((entry, idx) => {
+          const weight = idx === 0 ? 45 : idx === 1 ? 25 : idx === 2 ? 12 : idx === 3 ? 6 : 3;
+
+          const addPairs = (teamArr) => {
+            if (!Array.isArray(teamArr)) return;
+            for (let i = 0; i < teamArr.length; i++) {
+              for (let j = i + 1; j < teamArr.length; j++) {
+                const id1 = teamArr[i].id;
+                const id2 = teamArr[j].id;
+                if (!id1 || !id2) continue;
+                const key = id1 < id2 ? `${id1}__${id2}` : `${id2}__${id1}`;
+                penaltyMap.set(key, (penaltyMap.get(key) || 0) + weight);
+              }
+            }
+          };
+
+          addPairs(entry.black);
+          addPairs(entry.white);
+        });
+
+        return penaltyMap;
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function evaluateSplit(black, white, penaltyMap) {
+        const calcStats = (team) => {
+          const handlers = team.filter(p => p.pos === "H");
+          const middles = team.filter(p => p.pos === "M");
+          const hSum = handlers.reduce((s, p) => s + p.score, 0);
+          const mSum = middles.reduce((s, p) => s + p.score, 0);
+          const totalSum = hSum + mSum;
+          const totalAvg = team.length ? totalSum / team.length : 0;
+          const hAvg = handlers.length ? hSum / handlers.length : 0;
+          const mAvg = middles.length ? mSum / middles.length : 0;
+
+          const sortedScores = team.map(p => p.score).sort((a, b) => b - a);
+          const top2 = (sortedScores[0] || 0) + (sortedScores[1] || 0);
+
+          return { hSum, mSum, totalSum, totalAvg, hAvg, mAvg, top2 };
+        };
+
+        const b = calcStats(black);
+        const w = calcStats(white);
+
+        const hAvgDiff = Math.abs(b.hAvg - w.hAvg);
+        const mAvgDiff = Math.abs(b.mAvg - w.mAvg);
+        const totalAvgDiff = Math.abs(b.totalAvg - w.totalAvg);
+        const top2Diff = Math.abs(b.top2 - w.top2);
+
+        let historyPenalty = 0;
+        const sumTeamPenalty = (team) => {
+          for (let i = 0; i < team.length; i++) {
+            for (let j = i + 1; j < team.length; j++) {
+              const key = team[i].id < team[j].id
+                ? `${team[i].id}__${team[j].id}`
+                : `${team[j].id}__${team[i].id}`;
+              historyPenalty += (penaltyMap.get(key) || 0);
+            }
+          }
+        };
+        sumTeamPenalty(black);
+        sumTeamPenalty(white);
+
+        return (
+          (hAvgDiff * 140) +
+          (mAvgDiff * 140) +
+          (totalAvgDiff * 180) +
+          (top2Diff * 25) +
+          historyPenalty
+        );
+      }
+
+      function generateBalancedTeams() {
+        const active = members.filter(m => selectedIds.has(m.id));
+        if (active.length < 2) {
+          showToast("2名以上のメンバーを選択してください");
+          return;
+        }
+
+        const handlers = active.filter(m => m.pos === "H");
+        const middles = active.filter(m => m.pos === "M");
+        const penaltyMap = buildRecentTeammatePenaltyMap();
+
+        let bestSplit = null;
+        let bestCost = Infinity;
+
+        const ITERATIONS = 3500;
+        for (let iter = 0; iter < ITERATIONS; iter++) {
+          const shH = shuffleArray(handlers);
+          const shM = shuffleArray(middles);
+
+          const hHalf = Math.floor(shH.length / 2);
+          const hRem = shH.length % 2;
+
+          let blackHCount = hHalf;
+          if (hRem === 1 && Math.random() < 0.5) {
+            blackHCount += 1;
+          }
+
+          const blackH = shH.slice(0, blackHCount);
+          const whiteH = shH.slice(blackHCount);
+
+          const targetBlackTotal = Math.floor(active.length / 2) + (active.length % 2 === 1 && Math.random() < 0.5 ? 1 : 0);
+          let blackMCount = Math.max(0, Math.min(shM.length, targetBlackTotal - blackH.length));
+
+          const blackM = shM.slice(0, blackMCount);
+          const whiteM = shM.slice(blackMCount);
+
+          const black = [...blackH, ...blackM];
+          const white = [...whiteH, ...whiteM];
+
+          const cost = evaluateSplit(black, white, penaltyMap);
+          if (cost < bestCost) {
+            bestCost = cost;
+            bestSplit = { black, white };
+          }
+        }
+
+        const sortTeam = (arr) => [...arr].sort((a, b) => {
+          if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
+          return b.score - a.score;
+        });
+
+        currentResult = {
+          black: sortTeam(bestSplit.black),
+          white: sortTeam(bestSplit.white),
+          createdAt: getJSTString(),
+          saved: false
+        };
+
+        swapSelection = null;
+        renderTeamResult();
+        showToast("実力均等・履歴考慮でチームを作成しました");
+      }
+
+      // ==========================================
+      // Render Team Result & Manual Swap
+      // ==========================================
+      function renderTeamResult() {
+        if (!currentResult) return;
+
+        const resultArea = document.getElementById("teamResultArea");
+        resultArea.style.display = "block";
+        document.getElementById("boardTimestamp").textContent = `作成: ${currentResult.createdAt} (JST)`;
+
+        const calcTeamSummary = (team) => {
+          const h = team.filter(p => p.pos === "H");
+          const m = team.filter(p => p.pos === "M");
+          const hSum = h.reduce((s, p) => s + p.score, 0);
+          const mSum = m.reduce((s, p) => s + p.score, 0);
+          const total = hSum + mSum;
+          const avg = team.length ? (total / team.length).toFixed(1) : "0.0";
+          return { h, m, hSum, mSum, total, avg };
+        };
+
+        const bStat = calcTeamSummary(currentResult.black);
+        const wStat = calcTeamSummary(currentResult.white);
+
+        const totalDiff = Math.abs(bStat.total - wStat.total);
+        const hDiff = Math.abs(bStat.hSum - wStat.hSum);
+        const mDiff = Math.abs(bStat.mSum - wStat.mSum);
+
+        document.getElementById("boardMetrics").innerHTML = `
+          <span class="metric-chip">合計実力差: ${totalDiff}pt</span>
+          <span class="metric-chip">ハンド差: ${hDiff}pt</span>
+          <span class="metric-chip">ミドル差: ${mDiff}pt</span>
+        `;
+
+        document.getElementById("blackStatsBox").innerHTML =
+          `${currentResult.black.length}名 / 合計 <strong>${bStat.total}pt</strong> (平均 ${bStat.avg})`;
+        document.getElementById("blackHandlerStat").textContent = `${bStat.h.length}名 (${bStat.hSum}pt)`;
+        document.getElementById("blackMiddleStat").textContent = `${bStat.m.length}名 (${bStat.mSum}pt)`;
+
+        document.getElementById("whiteStatsBox").innerHTML =
+          `${currentResult.white.length}名 / 合計 <strong>${wStat.total}pt</strong> (平均 ${wStat.avg})`;
+        document.getElementById("whiteHandlerStat").textContent = `${wStat.h.length}名 (${wStat.hSum}pt)`;
+        document.getElementById("whiteMiddleStat").textContent = `${wStat.m.length}名 (${wStat.mSum}pt)`;
+
+        renderPlayerRects("blackHandlerList", bStat.h, "black");
+        renderPlayerRects("blackMiddleList", bStat.m, "black");
+        renderPlayerRects("whiteHandlerList", wStat.h, "white");
+        renderPlayerRects("whiteMiddleList", wStat.m, "white");
+
+        const saveBtn = document.getElementById("saveHistoryBtn");
+        if (currentResult.saved) {
+          saveBtn.textContent = "✅ 履歴に保存済み";
+          saveBtn.disabled = true;
+        } else {
+          saveBtn.textContent = "💾 この結果を履歴に保存";
+          saveBtn.disabled = false;
+        }
+      }
+
+      function renderPlayerRects(containerId, playerList, teamSide) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        playerList.forEach(p => {
+          const card = document.createElement("div");
+          const isSelected = swapSelection && swapSelection.id === p.id && swapSelection.team === teamSide;
+          card.className = `player-rect ${isSelected ? "selected-swap" : ""}`;
+
+          card.innerHTML = `
+            <span class="player-rect-name">${escapeHtml(p.name)}</span>
+            <span class="player-rect-meta">
+              <span class="rect-pos ${p.pos}">${p.pos}</span>
+              <span class="rect-score">${p.score}</span>
+            </span>
+          `;
+
+          card.addEventListener("click", () => handleRectClick(teamSide, p.id));
+          container.appendChild(card);
+        });
+      }
+
+      function handleRectClick(teamSide, playerId) {
+        if (!currentResult) return;
+
+        if (!swapSelection) {
+          swapSelection = { team: teamSide, id: playerId };
+          document.getElementById("swapHintText").textContent =
+            "🔄 入れ替え先のメンバー（長方形カード）をタップしてください（同じカードで解除）";
+          renderTeamResult();
+          return;
+        }
+
+        if (swapSelection.team === teamSide && swapSelection.id === playerId) {
+          swapSelection = null;
+          document.getElementById("swapHintText").textContent =
+            "💡 ヒント: 2人の長方形カードを順番にタップすると手動でメンバーを入れ替えられます";
+          renderTeamResult();
+          return;
+        }
+
+        const listA = currentResult[swapSelection.team];
+        const listB = currentResult[teamSide];
+        const idxA = listA.findIndex(p => p.id === swapSelection.id);
+        const idxB = listB.findIndex(p => p.id === playerId);
+
+        if (idxA !== -1 && idxB !== -1) {
+          const temp = listA[idxA];
+          listA[idxA] = listB[idxB];
+          listB[idxB] = temp;
+
+          const sortTeam = (arr) => arr.sort((a, b) => {
+            if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
+            return b.score - a.score;
+          });
+          sortTeam(currentResult.black);
+          sortTeam(currentResult.white);
+          currentResult.saved = false;
+          showToast("メンバーを入れ替えました");
+        }
+
+        swapSelection = null;
+        document.getElementById("swapHintText").textContent =
+          "💡 ヒント: 2人の長方形カードを順番にタップすると手動でメンバーを入れ替えられます";
+        renderTeamResult();
+      }
+
+      // ==========================================
+      // Save to History & LINE Share Text
+      // ==========================================
+      function saveCurrentToHistory() {
+        if (!currentResult || currentResult.saved) return;
+
+        const record = {
+          id: "hist_" + Date.now(),
+          createdAt: currentResult.createdAt,
+          black: currentResult.black.map(p => ({ id: p.id, name: p.name, pos: p.pos, score: p.score })),
+          white: currentResult.white.map(p => ({ id: p.id, name: p.name, pos: p.pos, score: p.score }))
+        };
+
+        history.unshift(record);
+        saveHistory();
+        currentResult.saved = true;
+        renderTeamResult();
+        showToast("履歴に保存しました（次回以降のシャッフルに反映されます）");
+      }
+
+      function copyLineText() {
+        if (!currentResult) return;
+
+        const formatTeam = (label, team) => {
+          const h = team.filter(p => p.pos === "H").map(p => p.name);
+          const m = team.filter(p => p.pos === "M").map(p => p.name);
+          return `【${label}】(${team.length}名)\nH: ${h.join(" / ") || "なし"}\nM: ${m.join(" / ") || "なし"}`;
+        };
+
+        const text = [
+          `🥏 フリークス チーム分け (${getJSTDateOnly()})`,
+          "",
+          formatTeam("黒チーム", currentResult.black),
+          "",
+          formatTeam("白チーム", currentResult.white)
+        ].join("\n");
+
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("LINE共有用テキストをコピーしました");
+        }).catch(() => {
+          showToast("コピーに失敗しました");
+        });
+      }
+
+      // ==========================================
+      // Render History Tab
+      // ==========================================
+      function renderHistory() {
+        const container = document.getElementById("historyListContainer");
+        if (history.length === 0) {
+          container.innerHTML = `<div style="text-align: center; padding: 30px; color: var(--text-muted);">保存された履歴はまだありません。</div>`;
+          return;
+        }
+
+        container.innerHTML = "";
+        history.forEach((entry, index) => {
+          const bTotal = entry.black.reduce((s, p) => s + p.score, 0);
+          const wTotal = entry.white.reduce((s, p) => s + p.score, 0);
+
+          const card = document.createElement("div");
+          card.className = "history-card";
+
+          const renderTags = (list) => list.map(p =>
+            `<span class="history-tag">${escapeHtml(p.name)} <small style="color:var(--text-muted);">(${p.pos}/${p.score})</small></span>`
+          ).join("");
+
+          card.innerHTML = `
+            <div class="history-header">
+              <div>
+                <strong style="color: var(--accent);">#${history.length - index}</strong>
+                <span style="margin-left: 8px; font-weight: 700;">${escapeHtml(entry.createdAt)}</span>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn-secondary btn-sm load-hist-btn">ボードに再表示</button>
+                ${isAdminUnlocked ? `<button class="btn-danger btn-sm del-hist-btn">削除</button>` : ""}
+              </div>
+            </div>
+            <div class="history-teams">
+              <div class="history-team-box">
+                <div style="font-weight: 700; margin-bottom: 4px;">⚫ 黒チーム (${entry.black.length}名 / 合計 ${bTotal}pt)</div>
+                <div class="history-tags">${renderTags(entry.black)}</div>
+              </div>
+              <div class="history-team-box">
+                <div style="font-weight: 700; margin-bottom: 4px;">⚪ 白チーム (${entry.white.length}名 / 合計 ${wTotal}pt)</div>
+                <div class="history-tags">${renderTags(entry.white)}</div>
+              </div>
+            </div>
+          `;
+
+          card.querySelector(".load-hist-btn").addEventListener("click", () => {
+            currentResult = {
+              black: JSON.parse(JSON.stringify(entry.black)),
+              white: JSON.parse(JSON.stringify(entry.white)),
+              createdAt: entry.createdAt,
+              saved: true
+            };
+            swapSelection = null;
+            activateTabDOM("tab-generator");
+            renderTeamResult();
+            showToast("履歴のチーム構成をボードに読み込みました");
+          });
+
+          const delBtn = card.querySelector(".del-hist-btn");
+          if (delBtn) {
+            delBtn.addEventListener("click", () => {
+              if (!confirm("この履歴を削除しますか？")) return;
+              history.splice(index, 1);
+              saveHistory();
+              renderHistory();
+              showToast("履歴を削除しました");
+            });
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      // ==========================================
+      // Render Members Table (Admin Only)
+      // ==========================================
+      function renderMembersTable() {
+        const tbody = document.getElementById("memberTableBody");
+        tbody.innerHTML = "";
+
+        const sorted = [...members].sort((a, b) => {
+          if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
+          return b.score - a.score;
+        });
+
+        sorted.forEach(m => {
+          const tr = document.createElement("tr");
+          const percent = Math.min(100, Math.max(10, m.score * 10));
+
+          tr.innerHTML = `
+            <td style="font-weight: 700;">${escapeHtml(m.name)}</td>
+            <td><span class="pos-pill pos-${m.pos}">${m.pos === "H" ? "ハンド (H)" : "ミドル (M)"}</span></td>
+            <td>
+              <div class="score-bar-wrap">
+                <strong style="width: 24px; color: var(--accent);">${m.score}</strong>
+                <div class="score-bar"><div class="score-bar-fill" style="width: ${percent}%;"></div></div>
+              </div>
+            </td>
+            <td style="text-align: right;">
+              <button class="btn-secondary btn-sm edit-m-btn">編集</button>
+              <button class="btn-danger btn-sm del-m-btn">削除</button>
+            </td>
+          `;
+
+          tr.querySelector(".edit-m-btn").addEventListener("click", () => openEditMemberModal(m));
+          tr.querySelector(".del-m-btn").addEventListener("click", () => {
+            if (!confirm(`「${m.name}」をメンバー一覧から削除しますか？`)) return;
+            members = members.filter(item => item.id !== m.id);
+            selectedIds.delete(m.id);
+            saveMembers();
+            renderMembersTable();
+            renderParticipantGrid();
+            showToast(`${m.name} を削除しました`);
+          });
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      function openEditMemberModal(member) {
+        document.getElementById("editMemberId").value = member.id;
+        document.getElementById("editMemberName").value = member.name;
+        document.getElementById("editMemberPos").value = member.pos;
+        document.getElementById("editMemberScore").value = member.score;
+        document.getElementById("editMemberModal").classList.add("open");
+      }
+
+      // ==========================================
+      // Security Helper
+      // ==========================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      // ==========================================
+      // Event Listeners Setup
+      // ==========================================
+      function bindEvents() {
+        // Navigation
+        document.querySelectorAll(".nav-item").forEach(btn => {
+          btn.addEventListener("click", () => handleTabRequest(btn.dataset.tab));
+        });
+
+        // Password Modal for Members Tab
+        const passwordModal = document.getElementById("passwordModal");
+        document.getElementById("closePasswordModalBtn").addEventListener("click", () => {
+          passwordModal.classList.remove("open");
+        });
+
+        document.getElementById("passwordForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const passInput = document.getElementById("adminPassInput").value.trim();
+          if (passInput === ADMIN_PASSCODE) {
+            isAdminUnlocked = true;
+            passwordModal.classList.remove("open");
+            updateAdminUI();
+            renderParticipantGrid();
+            activateTabDOM("tab-members");
+            showToast("管理者認証に成功しました");
+          } else {
+            showToast("パスワードが正しくありません");
+          }
+        });
+
+        // Lock Admin Button
+        document.getElementById("lockAdminBtn").addEventListener("click", () => {
+          isAdminUnlocked = false;
+          updateAdminUI();
+          renderParticipantGrid();
+          renderHistory();
+          showToast("管理者ロックをかけました");
+        });
+
+        // Attendance Controls
+        document.getElementById("selectAllBtn").addEventListener("click", () => {
+          members.forEach(m => selectedIds.add(m.id));
+          renderParticipantGrid();
+        });
+
+        document.getElementById("deselectAllBtn").addEventListener("click", () => {
+          selectedIds.clear();
+          renderParticipantGrid();
+        });
+
+        document.getElementById("searchParticipantInput").addEventListener("input", () => {
+          renderParticipantGrid();
+        });
+
+        // Board Theme Buttons (White / Yellow)
+        document.getElementById("bgWhiteBtn").addEventListener("click", () => applyBoardBackground("white"));
+        document.getElementById("bgYellowBtn").addEventListener("click", () => applyBoardBackground("yellow"));
+
+        // Generate Teams
+        document.getElementById("generateTeamsBtn").addEventListener("click", generateBalancedTeams);
+
+        // Save History & Copy LINE
+        document.getElementById("saveHistoryBtn").addEventListener("click", saveCurrentToHistory);
+        document.getElementById("copyLineBtn").addEventListener("click", copyLineText);
+
+        // Clear History (Admin)
+        document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked) return;
+          if (!confirm("保存されているすべてのチーム分け履歴を削除しますか？")) return;
+          history = [];
+          saveHistory();
+          renderHistory();
+          showToast("履歴をすべて削除しました");
+        });
+
+        // Add Member Form (Admin)
+        document.getElementById("addMemberForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!isAdminUnlocked) return;
+
+          const name = document.getElementById("newMemberName").value.trim();
+          const pos = document.getElementById("newMemberPos").value;
+          const score = Math.min(10, Math.max(1, parseInt(document.getElementById("newMemberScore").value, 10) || 5));
+
+          if (!name) return;
+          if (members.some(m => m.name === name)) {
+            showToast("同じ名前のメンバーがすでに登録されています");
+            return;
+          }
+
+          const newMember = {
+            id: "m_" + Date.now(),
+            name,
+            pos,
+            score
+          };
+
+          members.push(newMember);
+          selectedIds.add(newMember.id);
+          saveMembers();
+
+          document.getElementById("newMemberName").value = "";
+          document.getElementById("newMemberScore").value = "5";
+
+          renderMembersTable();
+          renderParticipantGrid();
+          showToast(`${name} を追加しました`);
+        });
+
+        // Edit Member Modal
+        const editModal = document.getElementById("editMemberModal");
+        document.getElementById("closeEditModalBtn").addEventListener("click", () => {
+          editModal.classList.remove("open");
+        });
+
+        document.getElementById("saveEditMemberBtn").addEventListener("click", () => {
+          const id = document.getElementById("editMemberId").value;
+          const name = document.getElementById("editMemberName").value.trim();
+          const pos = document.getElementById("editMemberPos").value;
+          const score = Math.min(10, Math.max(1, parseInt(document.getElementById("editMemberScore").value, 10) || 5));
+
+          if (!name) {
+            showToast("名前を入力してください");
+            return;
+          }
+
+          if (members.some(m => m.id !== id && m.name === name)) {
+            showToast("同じ名前のメンバーがすでに存在します");
+            return;
+          }
+
+          const target = members.find(m => m.id === id);
+          if (target) {
+            target.name = name;
+            target.pos = pos;
+            target.score = score;
+            saveMembers();
+            renderMembersTable();
+            renderParticipantGrid();
+            showToast("メンバー情報を更新しました");
+          }
+
+          editModal.classList.remove("open");
+        });
+
+        // JSON Export / Import / Admin Reset
+        document.getElementById("exportJsonBtn").addEventListener("click", () => {
+          const payload = {
+            exportedAt: getJSTString(),
+            members,
+            history
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `freaks-team-backup-${getJSTDateOnly().replace(/\//g, "-")}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("JSONバックアップを書き出しました");
+        });
+
+        document.getElementById("importJsonBtn").addEventListener("click", () => {
+          document.getElementById("importJsonFile").click();
+        });
+
+        document.getElementById("importJsonFile").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const data = JSON.parse(ev.target.result);
+              if (!Array.isArray(data.members)) {
+                throw new Error("Invalid format");
+              }
+              members = data.members;
+              history = Array.isArray(data.history) ? data.history : [];
+              selectedIds = new Set(members.map(m => m.id));
+              saveMembers();
+              saveHistory();
+              renderMembersTable();
+              renderParticipantGrid();
+              renderHistory();
+              showToast("JSONからデータを復元しました");
+            } catch {
+              showToast("JSONファイルの読み込みに失敗しました");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        document.getElementById("adminResetAllBtn").addEventListener("click", () => {
+          if (!isAdminUnlocked) return;
+          if (!confirm("メンバーと履歴をすべて初期データにリセットしますか？この操作は取り消せません。")) return;
+
+          members = [...DEFAULT_MEMBERS];
+          history = [];
+          selectedIds = new Set(members.map(m => m.id));
+          saveMembers();
+          saveHistory();
+          renderMembersTable();
+          renderParticipantGrid();
+          renderHistory();
+          showToast("初期データへリセットしました");
+        });
+      }
+
+      // ==========================================
+      // Initialize App
+      // ==========================================
+      loadData();
+      updateAdminUI();
+      applyBoardBackground(boardBg);
+      renderParticipantGrid();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>

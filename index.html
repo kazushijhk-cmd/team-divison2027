@@ -19,8 +19,6 @@
       --danger-hover: #dc2626;
       --success: #22c55e;
       --warning: #f59e0b;
-      --handler-badge: #818cf8;
-      --middle-badge: #34d399;
       --radius: 12px;
       --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
     }
@@ -481,13 +479,13 @@
     }
 
     .theme-btn.white-opt {
-      background: #f8fafc;
+      background: #ffffff;
       color: #0f172a;
     }
 
     .theme-btn.yellow-opt {
-      background: #facc15;
-      color: #1e1b04;
+      background: #fef08a;
+      color: #1c1917;
     }
 
     .theme-btn.active-theme {
@@ -495,25 +493,15 @@
       outline-offset: 2px;
     }
 
-    /* Team Board (White or Yellow Background) */
+    /* Team Board (Dark Theme Panel) */
     .team-board-wrapper {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
       border-radius: 14px;
       padding: 20px;
-      transition: background-color 0.25s ease, color 0.25s ease;
       box-shadow: var(--shadow);
       margin-bottom: 18px;
-    }
-
-    .team-board-wrapper.board-white {
-      background-color: #f8fafc;
-      color: #0f172a;
-      border: 2px solid #cbd5e1;
-    }
-
-    .team-board-wrapper.board-yellow {
-      background-color: #fef08a;
-      color: #1c1917;
-      border: 2px solid #eab308;
     }
 
     .board-top-bar {
@@ -524,7 +512,7 @@
       gap: 10px;
       margin-bottom: 16px;
       padding-bottom: 12px;
-      border-bottom: 2px solid rgba(15, 23, 42, 0.12);
+      border-bottom: 1px solid var(--border);
     }
 
     .board-title {
@@ -536,20 +524,6 @@
       gap: 8px;
     }
 
-    .board-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .metric-chip {
-      background: rgba(15, 23, 42, 0.08);
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
     .teams-columns {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -557,18 +531,18 @@
     }
 
     .team-col {
-      background: rgba(255, 255, 255, 0.72);
-      border: 2px solid rgba(15, 23, 42, 0.15);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
     }
 
     .team-col.team-black {
-      border-top: 6px solid #0f172a;
+      border-top: 5px solid #020617;
     }
 
     .team-col.team-white-side {
-      border-top: 6px solid #64748b;
+      border-top: 5px solid #e2e8f0;
     }
 
     .team-col-header {
@@ -577,7 +551,7 @@
       align-items: center;
       margin-bottom: 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+      border-bottom: 1px solid var(--border);
     }
 
     .team-name-label {
@@ -596,76 +570,88 @@
     }
 
     .bibs-dot.black {
-      background: #0f172a;
+      background: #020617;
+      border: 1px solid #475569;
     }
 
     .bibs-dot.white {
       background: #ffffff;
-      border: 2px solid #334155;
+      border: 1px solid #94a3b8;
     }
 
     .team-stats-box {
       text-align: right;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-muted);
     }
 
     .pos-group-label {
       font-size: 12px;
       font-weight: 800;
-      color: #475569;
-      margin: 10px 0 6px;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
       display: flex;
       justify-content: space-between;
     }
 
-    /* Rectangular Member Cards */
+    /* Rectangular Individual Member Cards (White or Yellow Background) */
     .rect-card-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 8px;
     }
 
     .player-rect {
-      background: #ffffff;
-      border: 2px solid #1e293b;
       border-radius: 6px;
-      padding: 9px 11px;
+      padding: 9px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
       user-select: none;
+    }
+
+    /* Individual card background: White */
+    .player-rect.card-white {
+      background-color: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    /* Individual card background: Yellow */
+    .player-rect.card-yellow {
+      background-color: #fef08a;
+      border: 2px solid #eab308;
+      color: #1c1917;
     }
 
     .player-rect:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
     .player-rect.selected-swap {
-      border-color: #0284c7;
-      background-color: #e0f2fe;
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.35);
+      outline: 3px solid var(--accent);
+      outline-offset: 1px;
     }
 
     .player-rect-name {
       font-size: 14px;
       font-weight: 800;
-      color: #0f172a;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      flex: 1;
     }
 
     .player-rect-meta {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -685,14 +671,21 @@
       background: #059669;
     }
 
-    .rect-score {
-      font-size: 12px;
-      font-weight: 800;
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      padding: 1px 6px;
+    .card-color-toggle {
+      width: 18px;
+      height: 18px;
       border-radius: 4px;
+      padding: 0;
+      border: 1.5px solid #475569;
+      flex-shrink: 0;
+    }
+
+    .card-color-toggle.to-yellow {
+      background-color: #facc15;
+    }
+
+    .card-color-toggle.to-white {
+      background-color: #ffffff;
     }
 
     .board-actions {
@@ -703,13 +696,12 @@
       gap: 10px;
       margin-top: 16px;
       padding-top: 12px;
-      border-top: 2px solid rgba(15, 23, 42, 0.12);
+      border-top: 1px solid var(--border);
     }
 
     .swap-hint {
       font-size: 12px;
-      font-weight: 600;
-      color: #334155;
+      color: var(--text-muted);
     }
 
     /* Member Table (Admin Only) */
@@ -924,7 +916,7 @@
       <div class="brand-logo">UF</div>
       <div class="brand-title">
         <h1>上智大学フリークス チーム分け</h1>
-        <span>2週間ターム制 × 10段階実力均等化 × 履歴シャッフル</span>
+        <span>2週間ターム制 × 実力均等化 × 履歴シャッフル</span>
       </div>
     </div>
 
@@ -949,7 +941,7 @@
 
       <div class="sidebar-footer">
         <div>・運用サイクル: 2週間ごと更新</div>
-        <div>・実力値: 1〜10の10段階評価</div>
+        <div>・個人カード背景: 白 / 黄色切替</div>
         <div>・保存基準: 日本標準時 (JST)</div>
       </div>
     </nav>
@@ -991,9 +983,9 @@
 
           <div class="generate-bar">
             <div class="theme-selector">
-              <span>結果ボード背景:</span>
-              <button type="button" class="theme-btn white-opt active-theme" id="bgWhiteBtn">白 (WHITE)</button>
-              <button type="button" class="theme-btn yellow-opt" id="bgYellowBtn">黄色 (YELLOW)</button>
+              <span>個人カード一括背景:</span>
+              <button type="button" class="theme-btn white-opt active-theme" id="cardWhiteAllBtn">白 (WHITE)</button>
+              <button type="button" class="theme-btn yellow-opt" id="cardYellowAllBtn">黄色 (YELLOW)</button>
             </div>
 
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1006,14 +998,13 @@
 
         <!-- Result Board -->
         <div id="teamResultArea" style="display: none;">
-          <div class="team-board-wrapper board-white" id="teamBoardWrapper">
+          <div class="team-board-wrapper" id="teamBoardWrapper">
             <div class="board-top-bar">
               <div class="board-title">
                 <span>📋 チーム分け結果</span>
-                <span id="boardTermLabel" style="font-size: 13px; font-weight: 800; background: rgba(15,23,42,0.1); padding: 3px 9px; border-radius: 6px;"></span>
-                <span id="boardTimestamp" style="font-size: 11px; font-weight: 600; opacity: 0.75;"></span>
+                <span id="boardTermLabel" style="font-size: 13px; font-weight: 700; background: rgba(56,189,248,0.15); color: var(--accent); padding: 3px 9px; border-radius: 6px;"></span>
+                <span id="boardTimestamp" style="font-size: 11px; font-weight: 600; color: var(--text-muted);"></span>
               </div>
-              <div class="board-metrics" id="boardMetrics"></div>
             </div>
 
             <div class="teams-columns">
@@ -1066,7 +1057,7 @@
 
             <div class="board-actions">
               <div class="swap-hint" id="swapHintText">
-                💡 ヒント: 2人の長方形カードを順番にタップすると手動でメンバーを入れ替えられます
+                💡 ヒント: 2人のカードを順番にタップでメンバー入替 ／ カード右端の四角ボタンで個人の背景色（白⇔黄色）を個別変更
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button class="btn-secondary" id="copyLineBtn">📋 LINE共有用コピー</button>
@@ -1097,7 +1088,7 @@
       <section class="tab-pane" id="tab-members">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🛡️ メンバー登録</div>
+            <div class="panel-title">🛡️ メンバー登録・実力数値管理（10段階評価・管理者専用）</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn-secondary btn-sm" id="exportJsonBtn">📤 JSON書き出し</button>
               <button class="btn-secondary btn-sm" id="importJsonBtn">📥 JSON復元</button>
@@ -1149,11 +1140,11 @@
     <div class="modal">
       <h3>🔒 管理者パスワード入力</h3>
       <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
-        「メンバー一覧」を開くには管理者パスワードを入力してください。
+        「メンバー一覧（実力数値の閲覧・編集）」を開くには管理者パスワードを入力してください。
       </p>
       <form id="passwordForm">
         <div class="form-group">
-          <label>パスワード（初期値: freaks2026）</label>
+          <label>パスワード</label>
           <input type="password" id="adminPassInput" placeholder="パスワードを入力..." required autocomplete="current-password" />
         </div>
         <div class="modal-actions">
@@ -1202,7 +1193,7 @@
       const STORAGE_KEYS = {
         MEMBERS: "freaks_team_divider_members_v1",
         HISTORY: "freaks_team_divider_history_v1",
-        BOARD_BG: "freaks_team_divider_bg_v1"
+        CARD_COLOR: "freaks_team_divider_card_color_v1"
       };
 
       const ADMIN_PASSCODE = "freaks2026";
@@ -1230,7 +1221,8 @@
       let history = [];
       let selectedIds = new Set();
       let isAdminUnlocked = false;
-      let boardBg = "white";
+      let defaultCardColor = "white"; // "white" or "yellow"
+      let individualCardColors = {}; // { [playerId]: "white" | "yellow" }
       let currentResult = null;
       let swapSelection = null;
 
@@ -1284,14 +1276,13 @@
         const startInput = document.getElementById("termStartDate");
         const endInput = document.getElementById("termEndDate");
 
-        // If history exists, default start date to day after latest history end date
         let defaultStart = getJSTTodayISO();
         if (history.length > 0 && history[0].termEndISO) {
           defaultStart = addDaysISO(history[0].termEndISO, 1);
         }
 
         startInput.value = defaultStart;
-        endInput.value = addDaysISO(defaultStart, 13); // 14 days inclusive
+        endInput.value = addDaysISO(defaultStart, 13);
         updateTermDurationBadge();
       }
 
@@ -1361,9 +1352,9 @@
           history = [];
         }
 
-        const savedBg = localStorage.getItem(STORAGE_KEYS.BOARD_BG);
-        if (savedBg === "white" || savedBg === "yellow") {
-          boardBg = savedBg;
+        const savedColor = localStorage.getItem(STORAGE_KEYS.CARD_COLOR);
+        if (savedColor === "white" || savedColor === "yellow") {
+          defaultCardColor = savedColor;
         }
 
         members.forEach(m => selectedIds.add(m.id));
@@ -1438,25 +1429,38 @@
       }
 
       // ==========================================
-      // Board Background Toggle (White / Yellow)
+      // Individual Card Color Control (White / Yellow)
       // ==========================================
-      function applyBoardBackground(bg) {
-        boardBg = bg;
-        localStorage.setItem(STORAGE_KEYS.BOARD_BG, bg);
+      function setAllCardsColor(color) {
+        defaultCardColor = color;
+        localStorage.setItem(STORAGE_KEYS.CARD_COLOR, color);
 
-        const wrapper = document.getElementById("teamBoardWrapper");
-        const whiteBtn = document.getElementById("bgWhiteBtn");
-        const yellowBtn = document.getElementById("bgYellowBtn");
+        const whiteBtn = document.getElementById("cardWhiteAllBtn");
+        const yellowBtn = document.getElementById("cardYellowAllBtn");
+        whiteBtn.classList.toggle("active-theme", color === "white");
+        yellowBtn.classList.toggle("active-theme", color === "yellow");
 
-        wrapper.classList.remove("board-white", "board-yellow");
-        wrapper.classList.add(bg === "yellow" ? "board-yellow" : "board-white");
+        // Apply to all currently rendered cards
+        individualCardColors = {};
+        if (currentResult) {
+          currentResult.black.forEach(p => { individualCardColors[p.id] = color; });
+          currentResult.white.forEach(p => { individualCardColors[p.id] = color; });
+          renderTeamResult();
+        }
+      }
 
-        whiteBtn.classList.toggle("active-theme", bg === "white");
-        yellowBtn.classList.toggle("active-theme", bg === "yellow");
+      function getPlayerCardColor(playerId) {
+        return individualCardColors[playerId] || defaultCardColor;
+      }
+
+      function toggleSingleCardColor(playerId) {
+        const current = getPlayerCardColor(playerId);
+        individualCardColors[playerId] = current === "white" ? "yellow" : "white";
+        renderTeamResult();
       }
 
       // ==========================================
-      // Participant Checklist Rendering
+      // Participant Checklist Rendering (No Score Shown)
       // ==========================================
       function renderParticipantGrid() {
         const grid = document.getElementById("participantCheckGrid");
@@ -1464,7 +1468,7 @@
 
         const sorted = [...members].sort((a, b) => {
           if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
-          return b.score - a.score;
+          return a.name.localeCompare(b.name, "ja");
         });
 
         grid.innerHTML = "";
@@ -1498,9 +1502,7 @@
 
           const metaDiv = document.createElement("div");
           metaDiv.className = "member-check-meta";
-          const posBadge = `<span class="pos-pill pos-${m.pos}">${m.pos === "H" ? "ハンド" : "ミドル"}</span>`;
-          const scoreText = isAdminUnlocked ? `<span>実力: ${m.score}</span>` : "";
-          metaDiv.innerHTML = `${posBadge}${scoreText}`;
+          metaDiv.innerHTML = `<span class="pos-pill pos-${m.pos}">${m.pos === "H" ? "ハンド" : "ミドル"}</span>`;
 
           info.appendChild(nameDiv);
           info.appendChild(metaDiv);
@@ -1575,7 +1577,7 @@
           const sortedScores = team.map(p => p.score).sort((a, b) => b - a);
           const top2 = (sortedScores[0] || 0) + (sortedScores[1] || 0);
 
-          return { hSum, mSum, totalSum, totalAvg, hAvg, mAvg, top2 };
+          return { totalAvg, hAvg, mAvg, top2 };
         };
 
         const b = calcStats(black);
@@ -1655,14 +1657,15 @@
           }
         }
 
-        const sortTeam = (arr) => [...arr].sort((a, b) => {
+        // Sort display by position (H then M) and name (not revealing score order)
+        const sortTeamForDisplay = (arr) => [...arr].sort((a, b) => {
           if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
-          return b.score - a.score;
+          return a.name.localeCompare(b.name, "ja");
         });
 
         currentResult = {
-          black: sortTeam(bestSplit.black),
-          white: sortTeam(bestSplit.white),
+          black: sortTeamForDisplay(bestSplit.black),
+          white: sortTeamForDisplay(bestSplit.white),
           termLabel: getCurrentTermLabel(),
           termStartISO: document.getElementById("termStartDate").value,
           termEndISO: document.getElementById("termEndDate").value,
@@ -1670,13 +1673,18 @@
           saved: false
         };
 
+        // Reset individual card colors to current default
+        individualCardColors = {};
+        currentResult.black.forEach(p => { individualCardColors[p.id] = defaultCardColor; });
+        currentResult.white.forEach(p => { individualCardColors[p.id] = defaultCardColor; });
+
         swapSelection = null;
         renderTeamResult();
         showToast("2週間タームのチームを作成しました");
       }
 
       // ==========================================
-      // Render Team Result & Manual Swap
+      // Render Team Result (Zero Score Display) & Manual Swap
       // ==========================================
       function renderTeamResult() {
         if (!currentResult) return;
@@ -1686,43 +1694,23 @@
         document.getElementById("boardTermLabel").textContent = `対象期間: ${currentResult.termLabel}`;
         document.getElementById("boardTimestamp").textContent = `(作成: ${currentResult.createdAt} JST)`;
 
-        const calcTeamSummary = (team) => {
-          const h = team.filter(p => p.pos === "H");
-          const m = team.filter(p => p.pos === "M");
-          const hSum = h.reduce((s, p) => s + p.score, 0);
-          const mSum = m.reduce((s, p) => s + p.score, 0);
-          const total = hSum + mSum;
-          const avg = team.length ? (total / team.length).toFixed(1) : "0.0";
-          return { h, m, hSum, mSum, total, avg };
-        };
+        const bH = currentResult.black.filter(p => p.pos === "H");
+        const bM = currentResult.black.filter(p => p.pos === "M");
+        const wH = currentResult.white.filter(p => p.pos === "H");
+        const wM = currentResult.white.filter(p => p.pos === "M");
 
-        const bStat = calcTeamSummary(currentResult.black);
-        const wStat = calcTeamSummary(currentResult.white);
+        document.getElementById("blackStatsBox").textContent = `${currentResult.black.length}名`;
+        document.getElementById("blackHandlerStat").textContent = `${bH.length}名`;
+        document.getElementById("blackMiddleStat").textContent = `${bM.length}名`;
 
-        const totalDiff = Math.abs(bStat.total - wStat.total);
-        const hDiff = Math.abs(bStat.hSum - wStat.hSum);
-        const mDiff = Math.abs(bStat.mSum - wStat.mSum);
+        document.getElementById("whiteStatsBox").textContent = `${currentResult.white.length}名`;
+        document.getElementById("whiteHandlerStat").textContent = `${wH.length}名`;
+        document.getElementById("whiteMiddleStat").textContent = `${wM.length}名`;
 
-        document.getElementById("boardMetrics").innerHTML = `
-          <span class="metric-chip">合計実力差: ${totalDiff}pt</span>
-          <span class="metric-chip">ハンド差: ${hDiff}pt</span>
-          <span class="metric-chip">ミドル差: ${mDiff}pt</span>
-        `;
-
-        document.getElementById("blackStatsBox").innerHTML =
-          `${currentResult.black.length}名 / 合計 <strong>${bStat.total}pt</strong> (平均 ${bStat.avg})`;
-        document.getElementById("blackHandlerStat").textContent = `${bStat.h.length}名 (${bStat.hSum}pt)`;
-        document.getElementById("blackMiddleStat").textContent = `${bStat.m.length}名 (${bStat.mSum}pt)`;
-
-        document.getElementById("whiteStatsBox").innerHTML =
-          `${currentResult.white.length}名 / 合計 <strong>${wStat.total}pt</strong> (平均 ${wStat.avg})`;
-        document.getElementById("whiteHandlerStat").textContent = `${wStat.h.length}名 (${wStat.hSum}pt)`;
-        document.getElementById("whiteMiddleStat").textContent = `${wStat.m.length}名 (${wStat.mSum}pt)`;
-
-        renderPlayerRects("blackHandlerList", bStat.h, "black");
-        renderPlayerRects("blackMiddleList", bStat.m, "black");
-        renderPlayerRects("whiteHandlerList", wStat.h, "white");
-        renderPlayerRects("whiteMiddleList", wStat.m, "white");
+        renderPlayerRects("blackHandlerList", bH, "black");
+        renderPlayerRects("blackMiddleList", bM, "black");
+        renderPlayerRects("whiteHandlerList", wH, "white");
+        renderPlayerRects("whiteMiddleList", wM, "white");
 
         const saveBtn = document.getElementById("saveHistoryBtn");
         if (currentResult.saved) {
@@ -1741,16 +1729,29 @@
         playerList.forEach(p => {
           const card = document.createElement("div");
           const isSelected = swapSelection && swapSelection.id === p.id && swapSelection.team === teamSide;
-          card.className = `player-rect ${isSelected ? "selected-swap" : ""}`;
+          const cardColor = getPlayerCardColor(p.id);
+
+          card.className = `player-rect card-${cardColor} ${isSelected ? "selected-swap" : ""}`;
+
+          const nextColorClass = cardColor === "white" ? "to-yellow" : "to-white";
+          const nextColorTitle = cardColor === "white" ? "このカードを黄色にする" : "このカードを白にする";
 
           card.innerHTML = `
             <span class="player-rect-name">${escapeHtml(p.name)}</span>
             <span class="player-rect-meta">
               <span class="rect-pos ${p.pos}">${p.pos}</span>
-              <span class="rect-score">${p.score}</span>
+              <button type="button" class="card-color-toggle ${nextColorClass}" title="${nextColorTitle}"></button>
             </span>
           `;
 
+          // Individual card color toggle button
+          const colorBtn = card.querySelector(".card-color-toggle");
+          colorBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleSingleCardColor(p.id);
+          });
+
+          // Card tap for swapping players
           card.addEventListener("click", () => handleRectClick(teamSide, p.id));
           container.appendChild(card);
         });
@@ -1762,7 +1763,7 @@
         if (!swapSelection) {
           swapSelection = { team: teamSide, id: playerId };
           document.getElementById("swapHintText").textContent =
-            "🔄 入れ替え先のメンバー（長方形カード）をタップしてください（同じカードで解除）";
+            "🔄 入れ替え先のメンバーカードを続けてタップしてください（同じカードで解除）";
           renderTeamResult();
           return;
         }
@@ -1770,7 +1771,7 @@
         if (swapSelection.team === teamSide && swapSelection.id === playerId) {
           swapSelection = null;
           document.getElementById("swapHintText").textContent =
-            "💡 ヒント: 2人の長方形カードを順番にタップすると手動でメンバーを入れ替えられます";
+            "💡 ヒント: 2人のカードを順番にタップでメンバー入替 ／ カード右端の四角ボタンで個人の背景色（白⇔黄色）を個別変更";
           renderTeamResult();
           return;
         }
@@ -1785,19 +1786,19 @@
           listA[idxA] = listB[idxB];
           listB[idxB] = temp;
 
-          const sortTeam = (arr) => arr.sort((a, b) => {
+          const sortTeamForDisplay = (arr) => arr.sort((a, b) => {
             if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
-            return b.score - a.score;
+            return a.name.localeCompare(b.name, "ja");
           });
-          sortTeam(currentResult.black);
-          sortTeam(currentResult.white);
+          sortTeamForDisplay(currentResult.black);
+          sortTeamForDisplay(currentResult.white);
           currentResult.saved = false;
           showToast("メンバーを入れ替えました");
         }
 
         swapSelection = null;
         document.getElementById("swapHintText").textContent =
-          "💡 ヒント: 2人の長方形カードを順番にタップすると手動でメンバーを入れ替えられます";
+          "💡 ヒント: 2人のカードを順番にタップでメンバー入替 ／ カード右端の四角ボタンで個人の背景色（白⇔黄色）を個別変更";
         renderTeamResult();
       }
 
@@ -1813,8 +1814,9 @@
           termStartISO: currentResult.termStartISO,
           termEndISO: currentResult.termEndISO,
           createdAt: currentResult.createdAt,
-          black: currentResult.black.map(p => ({ id: p.id, name: p.name, pos: p.pos, score: p.score })),
-          white: currentResult.white.map(p => ({ id: p.id, name: p.name, pos: p.pos, score: p.score }))
+          black: currentResult.black.map(p => ({ id: p.id, name: p.name, pos: p.pos })),
+          white: currentResult.white.map(p => ({ id: p.id, name: p.name, pos: p.pos })),
+          cardColors: { ...individualCardColors }
         };
 
         history.unshift(record);
@@ -1850,7 +1852,7 @@
       }
 
       // ==========================================
-      // Render History Tab
+      // Render History Tab (No Score Shown)
       // ==========================================
       function renderHistory() {
         const container = document.getElementById("historyListContainer");
@@ -1861,14 +1863,11 @@
 
         container.innerHTML = "";
         history.forEach((entry, index) => {
-          const bTotal = entry.black.reduce((s, p) => s + p.score, 0);
-          const wTotal = entry.white.reduce((s, p) => s + p.score, 0);
-
           const card = document.createElement("div");
           card.className = "history-card";
 
           const renderTags = (list) => list.map(p =>
-            `<span class="history-tag">${escapeHtml(p.name)} <small style="color:var(--text-muted);">(${p.pos}/${p.score})</small></span>`
+            `<span class="history-tag">${escapeHtml(p.name)} <small style="color:var(--text-muted);">(${p.pos})</small></span>`
           ).join("");
 
           const termDisplay = entry.termLabel ? `対象期間: ${escapeHtml(entry.termLabel)}` : "";
@@ -1887,11 +1886,11 @@
             </div>
             <div class="history-teams">
               <div class="history-team-box">
-                <div style="font-weight: 700; margin-bottom: 4px;">⚫ 黒チーム (${entry.black.length}名 / 合計 ${bTotal}pt)</div>
+                <div style="font-weight: 700; margin-bottom: 4px;">⚫ 黒チーム (${entry.black.length}名)</div>
                 <div class="history-tags">${renderTags(entry.black)}</div>
               </div>
               <div class="history-team-box">
-                <div style="font-weight: 700; margin-bottom: 4px;">⚪ 白チーム (${entry.white.length}名 / 合計 ${wTotal}pt)</div>
+                <div style="font-weight: 700; margin-bottom: 4px;">⚪ 白チーム (${entry.white.length}名)</div>
                 <div class="history-tags">${renderTags(entry.white)}</div>
               </div>
             </div>
@@ -1907,6 +1906,7 @@
               createdAt: entry.createdAt,
               saved: true
             };
+            individualCardColors = entry.cardColors ? { ...entry.cardColors } : {};
             swapSelection = null;
             activateTabDOM("tab-generator");
             renderTeamResult();
@@ -1929,7 +1929,7 @@
       }
 
       // ==========================================
-      // Render Members Table (Admin Only)
+      // Render Members Table (Admin Only - Scores Visible Here Only)
       // ==========================================
       function renderMembersTable() {
         const tbody = document.getElementById("memberTableBody");
@@ -2040,7 +2040,6 @@
             isAdminUnlocked = true;
             passwordModal.classList.remove("open");
             updateAdminUI();
-            renderParticipantGrid();
             activateTabDOM("tab-members");
             showToast("管理者認証に成功しました");
           } else {
@@ -2052,7 +2051,6 @@
         document.getElementById("lockAdminBtn").addEventListener("click", () => {
           isAdminUnlocked = false;
           updateAdminUI();
-          renderParticipantGrid();
           renderHistory();
           showToast("管理者ロックをかけました");
         });
@@ -2072,9 +2070,9 @@
           renderParticipantGrid();
         });
 
-        // Board Theme Buttons (White / Yellow)
-        document.getElementById("bgWhiteBtn").addEventListener("click", () => applyBoardBackground("white"));
-        document.getElementById("bgYellowBtn").addEventListener("click", () => applyBoardBackground("yellow"));
+        // Individual Card Batch Color Buttons (White / Yellow)
+        document.getElementById("cardWhiteAllBtn").addEventListener("click", () => setAllCardsColor("white"));
+        document.getElementById("cardYellowAllBtn").addEventListener("click", () => setAllCardsColor("yellow"));
 
         // Generate Teams
         document.getElementById("generateTeamsBtn").addEventListener("click", generateBalancedTeams);
@@ -2236,7 +2234,7 @@
       loadData();
       initTermDates();
       updateAdminUI();
-      applyBoardBackground(boardBg);
+      setAllCardsColor(defaultCardColor);
       renderParticipantGrid();
       bindEvents();
     })();

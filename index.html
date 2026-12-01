@@ -299,6 +299,7 @@
     input[type="text"],
     input[type="password"],
     input[type="number"],
+    input[type="date"],
     select {
       background-color: var(--bg-input);
       border: 1px solid var(--border);
@@ -314,13 +315,47 @@
       border-color: var(--accent);
     }
 
+    /* Bi-weekly Term Bar */
+    .term-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .term-bar label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .term-range-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .term-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
     /* Participant Selection Grid */
     .attendance-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-      margin-bottom: 12px;
     }
 
     .attendance-summary {
@@ -497,6 +532,7 @@
       font-weight: 800;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -888,7 +924,7 @@
       <div class="brand-logo">UF</div>
       <div class="brand-title">
         <h1>上智大学フリークス チーム分け</h1>
-        <span>10段階実力均等化 × 履歴シャッフル対応</span>
+        <span>2週間ターム制 × 10段階実力均等化 × 履歴シャッフル</span>
       </div>
     </div>
 
@@ -912,8 +948,8 @@
       </button>
 
       <div class="sidebar-footer">
+        <div>・運用サイクル: 2週間ごと更新</div>
         <div>・実力値: 1〜10の10段階評価</div>
-        <div>・履歴から連続同チームを自動回避</div>
         <div>・保存基準: 日本標準時 (JST)</div>
       </div>
     </nav>
@@ -925,11 +961,23 @@
       <section class="tab-pane active" id="tab-generator">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">1. 本日の参加メンバーを選択</div>
+            <div class="panel-title">1. 対象期間（2週間ターム）と参加メンバーを選択</div>
             <div class="attendance-controls">
               <button class="btn-secondary btn-sm" id="selectAllBtn">全員選択</button>
               <button class="btn-secondary btn-sm" id="deselectAllBtn">全解除</button>
             </div>
+          </div>
+
+          <!-- Bi-weekly Period Selector -->
+          <div class="term-bar">
+            <label>📅 対象期間（2週間）:</label>
+            <div class="term-range-group">
+              <input type="date" id="termStartDate" />
+              <span>〜</span>
+              <input type="date" id="termEndDate" />
+              <button type="button" class="btn-secondary btn-sm" id="nextTwoWeeksBtn">次の2週間へ進む ▶</button>
+            </div>
+            <span class="term-badge" id="termDurationBadge">14日間</span>
           </div>
 
           <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;">
@@ -962,7 +1010,8 @@
             <div class="board-top-bar">
               <div class="board-title">
                 <span>📋 チーム分け結果</span>
-                <span id="boardTimestamp" style="font-size: 12px; font-weight: 600; opacity: 0.75;"></span>
+                <span id="boardTermLabel" style="font-size: 13px; font-weight: 800; background: rgba(15,23,42,0.1); padding: 3px 9px; border-radius: 6px;"></span>
+                <span id="boardTimestamp" style="font-size: 11px; font-weight: 600; opacity: 0.75;"></span>
               </div>
               <div class="board-metrics" id="boardMetrics"></div>
             </div>
@@ -1032,13 +1081,13 @@
       <section class="tab-pane" id="tab-history">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">📜 チーム分け履歴（直近履歴は次回シャッフルに自動反映）</div>
+            <div class="panel-title">📜 チーム分け履歴（2週間タームごとの記録）</div>
             <div style="display: flex; gap: 8px;">
               <button class="btn-danger btn-sm" id="clearHistoryBtn" style="display: none;">履歴を全削除</button>
             </div>
           </div>
           <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
-            ※「履歴に保存」された直近のチーム分けデータを参照し、同じペアが連続して同じチームにならないようペナルティ計算を行います。
+            ※「履歴に保存」された直近のタームデータを参照し、同じペアが連続して同じチームにならないようペナルティ計算を行います。
           </p>
           <div id="historyListContainer"></div>
         </div>
@@ -1048,7 +1097,7 @@
       <section class="tab-pane" id="tab-members">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🛡️ メンバー登録</div>
+            <div class="panel-title">🛡️ メンバー登録・実力数値管理（10段階評価）</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn-secondary btn-sm" id="exportJsonBtn">📤 JSON書き出し</button>
               <button class="btn-secondary btn-sm" id="importJsonBtn">📥 JSON復元</button>
@@ -1060,8 +1109,7 @@
           <form id="addMemberForm" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 18px; background: var(--bg-main); padding: 14px; border-radius: 10px; border: 1px solid var(--border);">
             <div style="flex: 1; min-width: 150px;">
               <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">名前</label>
-              <input type="text" id="newMemberName" placeholder="
-              名前" required style="width: 100%;" />
+              <input type="text" id="newMemberName" placeholder="例: 山田 太郎" required style="width: 100%;" />
             </div>
             <div style="width: 130px;">
               <label style="display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">ポジション</label>
@@ -1101,7 +1149,7 @@
     <div class="modal">
       <h3>🔒 管理者パスワード入力</h3>
       <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
-        「メンバー一覧」を開くには管理者パスワードを入力してください。
+        「メンバー一覧（実力数値の閲覧・編集）」を開くには管理者パスワードを入力してください。
       </p>
       <form id="passwordForm">
         <div class="form-group">
@@ -1159,20 +1207,20 @@
 
       const ADMIN_PASSCODE = "freaks2026";
 
-      // Initial Sample Members (10-point scale)
+      // Generic Initial Sample Members (10-point scale)
       const DEFAULT_MEMBERS = [
-        { id: "m1", name: "鈴木 真斗", pos: "M", score: 8 },
-        { id: "m2", name: "Stone", pos: "H", score: 9 },
-        { id: "m3", name: "茂木 祐樹", pos: "H", score: 8 },
-        { id: "m4", name: "萬徳 隼人", pos: "M", score: 7 },
-        { id: "m5", name: "蓮見 唯斗", pos: "H", score: 7 },
-        { id: "m6", name: "太田 賢志", pos: "M", score: 8 },
-        { id: "m7", name: "佐々木 陽向", pos: "M", score: 6 },
-        { id: "m8", name: "高橋 陸", pos: "H", score: 6 },
-        { id: "m9", name: "伊藤 颯太", pos: "M", score: 5 },
-        { id: "m10", name: "渡辺 健太", pos: "H", score: 5 },
-        { id: "m11", name: "小林 翼", pos: "M", score: 4 },
-        { id: "m12", name: "加藤 蓮", pos: "M", score: 3 }
+        { id: "m1", name: "メンバー1", pos: "H", score: 9 },
+        { id: "m2", name: "メンバー2", pos: "M", score: 8 },
+        { id: "m3", name: "メンバー3", pos: "H", score: 8 },
+        { id: "m4", name: "メンバー4", pos: "M", score: 8 },
+        { id: "m5", name: "メンバー5", pos: "H", score: 7 },
+        { id: "m6", name: "メンバー6", pos: "M", score: 7 },
+        { id: "m7", name: "メンバー7", pos: "H", score: 6 },
+        { id: "m8", name: "メンバー8", pos: "M", score: 6 },
+        { id: "m9", name: "メンバー9", pos: "H", score: 5 },
+        { id: "m10", name: "メンバー10", pos: "M", score: 5 },
+        { id: "m11", name: "メンバー11", pos: "M", score: 4 },
+        { id: "m12", name: "メンバー12", pos: "M", score: 3 }
       ];
 
       // ==========================================
@@ -1181,17 +1229,17 @@
       let members = [];
       let history = [];
       let selectedIds = new Set();
-      let isAdminUnlocked = false; // Unlocked after entering password on Members tab
-      let boardBg = "white"; // "white" or "yellow"
+      let isAdminUnlocked = false;
+      let boardBg = "white";
       let currentResult = null;
       let swapSelection = null;
 
       // ==========================================
-      // JST Date Utility
+      // JST Date & Bi-weekly Utility
       // ==========================================
-      function getJSTString() {
+      function getJSTNowParts() {
         const now = new Date();
-        const formatter = new Intl.DateTimeFormat("ja-JP", {
+        const parts = new Intl.DateTimeFormat("ja-JP", {
           timeZone: "Asia/Tokyo",
           year: "numeric",
           month: "2-digit",
@@ -1200,12 +1248,81 @@
           minute: "2-digit",
           second: "2-digit",
           hour12: false
-        });
-        return formatter.format(now);
+        }).formatToParts(now);
+
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        return map;
       }
 
-      function getJSTDateOnly() {
-        return getJSTString().split(" ")[0];
+      function getJSTString() {
+        const p = getJSTNowParts();
+        return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}:${p.second}`;
+      }
+
+      function getJSTTodayISO() {
+        const p = getJSTNowParts();
+        return `${p.year}-${p.month}-${p.day}`;
+      }
+
+      function addDaysISO(isoDateStr, daysToAdd) {
+        const [y, m, d] = isoDateStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        dt.setUTCDate(dt.getUTCDate() + daysToAdd);
+        const ny = dt.getUTCFullYear();
+        const nm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+        const nd = String(dt.getUTCDate()).padStart(2, "0");
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      function formatSlashDate(isoDateStr) {
+        if (!isoDateStr) return "";
+        return isoDateStr.replace(/-/g, "/");
+      }
+
+      function initTermDates() {
+        const startInput = document.getElementById("termStartDate");
+        const endInput = document.getElementById("termEndDate");
+
+        // If history exists, default start date to day after latest history end date
+        let defaultStart = getJSTTodayISO();
+        if (history.length > 0 && history[0].termEndISO) {
+          defaultStart = addDaysISO(history[0].termEndISO, 1);
+        }
+
+        startInput.value = defaultStart;
+        endInput.value = addDaysISO(defaultStart, 13); // 14 days inclusive
+        updateTermDurationBadge();
+      }
+
+      function updateTermDurationBadge() {
+        const startVal = document.getElementById("termStartDate").value;
+        const endVal = document.getElementById("termEndDate").value;
+        const badge = document.getElementById("termDurationBadge");
+
+        if (!startVal || !endVal) {
+          badge.textContent = "期間未設定";
+          return;
+        }
+
+        const [sy, sm, sd] = startVal.split("-").map(Number);
+        const [ey, em, ed] = endVal.split("-").map(Number);
+        const sUtc = Date.UTC(sy, sm - 1, sd);
+        const eUtc = Date.UTC(ey, em - 1, ed);
+        const diffDays = Math.round((eUtc - sUtc) / (1000 * 60 * 60 * 24)) + 1;
+
+        if (diffDays >= 1) {
+          badge.textContent = `${diffDays}日間（約${Math.round(diffDays / 7 * 10) / 10}週間）`;
+        } else {
+          badge.textContent = "終了日を確認";
+        }
+      }
+
+      function getCurrentTermLabel() {
+        const s = document.getElementById("termStartDate").value;
+        const e = document.getElementById("termEndDate").value;
+        if (!s && !e) return "期間指定なし";
+        return `${formatSlashDate(s)} 〜 ${formatSlashDate(e)}`;
       }
 
       // ==========================================
@@ -1546,13 +1663,16 @@
         currentResult = {
           black: sortTeam(bestSplit.black),
           white: sortTeam(bestSplit.white),
+          termLabel: getCurrentTermLabel(),
+          termStartISO: document.getElementById("termStartDate").value,
+          termEndISO: document.getElementById("termEndDate").value,
           createdAt: getJSTString(),
           saved: false
         };
 
         swapSelection = null;
         renderTeamResult();
-        showToast("実力均等・履歴考慮でチームを作成しました");
+        showToast("2週間タームのチームを作成しました");
       }
 
       // ==========================================
@@ -1563,7 +1683,8 @@
 
         const resultArea = document.getElementById("teamResultArea");
         resultArea.style.display = "block";
-        document.getElementById("boardTimestamp").textContent = `作成: ${currentResult.createdAt} (JST)`;
+        document.getElementById("boardTermLabel").textContent = `対象期間: ${currentResult.termLabel}`;
+        document.getElementById("boardTimestamp").textContent = `(作成: ${currentResult.createdAt} JST)`;
 
         const calcTeamSummary = (team) => {
           const h = team.filter(p => p.pos === "H");
@@ -1688,6 +1809,9 @@
 
         const record = {
           id: "hist_" + Date.now(),
+          termLabel: currentResult.termLabel,
+          termStartISO: currentResult.termStartISO,
+          termEndISO: currentResult.termEndISO,
           createdAt: currentResult.createdAt,
           black: currentResult.black.map(p => ({ id: p.id, name: p.name, pos: p.pos, score: p.score })),
           white: currentResult.white.map(p => ({ id: p.id, name: p.name, pos: p.pos, score: p.score }))
@@ -1710,7 +1834,8 @@
         };
 
         const text = [
-          `🥏 フリークス チーム分け (${getJSTDateOnly()})`,
+          `🥏 フリークス チーム分け`,
+          `期間: ${currentResult.termLabel}`,
           "",
           formatTeam("黒チーム", currentResult.black),
           "",
@@ -1746,11 +1871,14 @@
             `<span class="history-tag">${escapeHtml(p.name)} <small style="color:var(--text-muted);">(${p.pos}/${p.score})</small></span>`
           ).join("");
 
+          const termDisplay = entry.termLabel ? `対象期間: ${escapeHtml(entry.termLabel)}` : "";
+
           card.innerHTML = `
             <div class="history-header">
               <div>
                 <strong style="color: var(--accent);">#${history.length - index}</strong>
-                <span style="margin-left: 8px; font-weight: 700;">${escapeHtml(entry.createdAt)}</span>
+                <span style="margin-left: 8px; font-weight: 700;">${termDisplay}</span>
+                <span style="margin-left: 8px; font-size: 12px; color: var(--text-muted);">(作成: ${escapeHtml(entry.createdAt)})</span>
               </div>
               <div style="display: flex; gap: 6px;">
                 <button class="btn-secondary btn-sm load-hist-btn">ボードに再表示</button>
@@ -1773,6 +1901,9 @@
             currentResult = {
               black: JSON.parse(JSON.stringify(entry.black)),
               white: JSON.parse(JSON.stringify(entry.white)),
+              termLabel: entry.termLabel || "期間指定なし",
+              termStartISO: entry.termStartISO || "",
+              termEndISO: entry.termEndISO || "",
               createdAt: entry.createdAt,
               saved: true
             };
@@ -1870,6 +2001,30 @@
         // Navigation
         document.querySelectorAll(".nav-item").forEach(btn => {
           btn.addEventListener("click", () => handleTabRequest(btn.dataset.tab));
+        });
+
+        // Bi-weekly Date Inputs
+        const startInput = document.getElementById("termStartDate");
+        const endInput = document.getElementById("termEndDate");
+
+        startInput.addEventListener("change", () => {
+          if (startInput.value) {
+            endInput.value = addDaysISO(startInput.value, 13);
+          }
+          updateTermDurationBadge();
+        });
+
+        endInput.addEventListener("change", () => {
+          updateTermDurationBadge();
+        });
+
+        document.getElementById("nextTwoWeeksBtn").addEventListener("click", () => {
+          const currentEnd = endInput.value || startInput.value || getJSTTodayISO();
+          const nextStart = addDaysISO(currentEnd, 1);
+          startInput.value = nextStart;
+          endInput.value = addDaysISO(nextStart, 13);
+          updateTermDurationBadge();
+          showToast(`次の2週間（${getCurrentTermLabel()}）に切り替えました`);
         });
 
         // Password Modal for Members Tab
@@ -2019,7 +2174,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `freaks-team-backup-${getJSTDateOnly().replace(/\//g, "-")}.json`;
+          a.download = `freaks-team-backup-${getJSTTodayISO()}.json`;
           a.click();
           URL.revokeObjectURL(url);
           showToast("JSONバックアップを書き出しました");
@@ -2045,6 +2200,7 @@
               selectedIds = new Set(members.map(m => m.id));
               saveMembers();
               saveHistory();
+              initTermDates();
               renderMembersTable();
               renderParticipantGrid();
               renderHistory();
@@ -2066,6 +2222,7 @@
           selectedIds = new Set(members.map(m => m.id));
           saveMembers();
           saveHistory();
+          initTermDates();
           renderMembersTable();
           renderParticipantGrid();
           renderHistory();
@@ -2077,6 +2234,7 @@
       // Initialize App
       // ==========================================
       loadData();
+      initTermDates();
       updateAdminUI();
       applyBoardBackground(boardBg);
       renderParticipantGrid();

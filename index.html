@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>上智大学フリークス | チーム分けマネージャー</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg-main: #0f172a;
@@ -515,15 +516,21 @@
       outline-offset: 2px;
     }
 
-    /* Team Board (Dark Theme Panel) */
-    .team-board-wrapper {
+    /* Team Board Container */
+    .team-board-outer {
       background-color: var(--bg-panel);
       border: 1px solid var(--border);
       color: var(--text-main);
       border-radius: 14px;
-      padding: 20px;
       box-shadow: var(--shadow);
       margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    /* Capture target area (Clean image without action buttons) */
+    .team-board-capture {
+      background-color: var(--bg-panel);
+      padding: 20px;
     }
 
     .board-top-bar {
@@ -708,14 +715,19 @@
       background-color: #ffffff;
     }
 
+    /* Hide toggle buttons during screenshot capture */
+    .capturing-mode .card-color-toggle {
+      display: none !important;
+    }
+
     .board-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-top: 16px;
-      padding-top: 12px;
+      padding: 14px 20px;
+      background-color: rgba(15, 23, 42, 0.45);
       border-top: 1px solid var(--border);
     }
 
@@ -1020,69 +1032,73 @@
 
         <!-- Result Board -->
         <div id="teamResultArea" style="display: none;">
-          <div class="team-board-wrapper" id="teamBoardWrapper">
-            <div class="board-top-bar">
-              <div class="board-title">
-                <span>📋 チーム分け結果</span>
-                <span id="boardTermLabel" style="font-size: 13px; font-weight: 700; background: rgba(56,189,248,0.15); color: var(--accent); padding: 3px 9px; border-radius: 6px;"></span>
-                <span id="boardTimestamp" style="font-size: 11px; font-weight: 600; color: var(--text-muted);"></span>
+          <div class="team-board-outer">
+            <!-- Capture Area for Screenshot / Image Export -->
+            <div class="team-board-capture" id="teamBoardCapture">
+              <div class="board-top-bar">
+                <div class="board-title">
+                  <span>📋 上智大学フリークス チーム分け</span>
+                  <span id="boardTermLabel" style="font-size: 13px; font-weight: 700; background: rgba(56,189,248,0.15); color: var(--accent); padding: 3px 9px; border-radius: 6px;"></span>
+                  <span id="boardTimestamp" style="font-size: 11px; font-weight: 600; color: var(--text-muted);"></span>
+                </div>
+              </div>
+
+              <div class="teams-columns">
+                <!-- BLACK TEAM -->
+                <div class="team-col team-black">
+                  <div class="team-col-header">
+                    <div class="team-name-label">
+                      <span class="bibs-dot black"></span>
+                      <span>黒チーム (BLACK)</span>
+                    </div>
+                    <div class="team-stats-box" id="blackStatsBox"></div>
+                  </div>
+
+                  <div class="pos-group-label">
+                    <span>ハンドラー (HANDLER)</span>
+                    <span id="blackHandlerStat"></span>
+                  </div>
+                  <div class="rect-card-list" id="blackHandlerList"></div>
+
+                  <div class="pos-group-label">
+                    <span>ミドル (MIDDLE)</span>
+                    <span id="blackMiddleStat"></span>
+                  </div>
+                  <div class="rect-card-list" id="blackMiddleList"></div>
+                </div>
+
+                <!-- WHITE TEAM -->
+                <div class="team-col team-white-side">
+                  <div class="team-col-header">
+                    <div class="team-name-label">
+                      <span class="bibs-dot white"></span>
+                      <span>白チーム (WHITE)</span>
+                    </div>
+                    <div class="team-stats-box" id="whiteStatsBox"></div>
+                  </div>
+
+                  <div class="pos-group-label">
+                    <span>ハンドラー (HANDLER)</span>
+                    <span id="whiteHandlerStat"></span>
+                  </div>
+                  <div class="rect-card-list" id="whiteHandlerList"></div>
+
+                  <div class="pos-group-label">
+                    <span>ミドル (MIDDLE)</span>
+                    <span id="whiteMiddleStat"></span>
+                  </div>
+                  <div class="rect-card-list" id="whiteMiddleList"></div>
+                </div>
               </div>
             </div>
 
-            <div class="teams-columns">
-              <!-- BLACK TEAM -->
-              <div class="team-col team-black">
-                <div class="team-col-header">
-                  <div class="team-name-label">
-                    <span class="bibs-dot black"></span>
-                    <span>黒チーム (BLACK)</span>
-                  </div>
-                  <div class="team-stats-box" id="blackStatsBox"></div>
-                </div>
-
-                <div class="pos-group-label">
-                  <span>ハンドラー (HANDLER)</span>
-                  <span id="blackHandlerStat"></span>
-                </div>
-                <div class="rect-card-list" id="blackHandlerList"></div>
-
-                <div class="pos-group-label">
-                  <span>ミドル (MIDDLE)</span>
-                  <span id="blackMiddleStat"></span>
-                </div>
-                <div class="rect-card-list" id="blackMiddleList"></div>
-              </div>
-
-              <!-- WHITE TEAM -->
-              <div class="team-col team-white-side">
-                <div class="team-col-header">
-                  <div class="team-name-label">
-                    <span class="bibs-dot white"></span>
-                    <span>白チーム (WHITE)</span>
-                  </div>
-                  <div class="team-stats-box" id="whiteStatsBox"></div>
-                </div>
-
-                <div class="pos-group-label">
-                  <span>ハンドラー (HANDLER)</span>
-                  <span id="whiteHandlerStat"></span>
-                </div>
-                <div class="rect-card-list" id="whiteHandlerList"></div>
-
-                <div class="pos-group-label">
-                  <span>ミドル (MIDDLE)</span>
-                  <span id="whiteMiddleStat"></span>
-                </div>
-                <div class="rect-card-list" id="whiteMiddleList"></div>
-              </div>
-            </div>
-
+            <!-- Action Bar (Excluded from screenshot image) -->
             <div class="board-actions">
               <div class="swap-hint" id="swapHintText">
                 💡 ヒント: 2人のカードを順番にタップでメンバー入替 ／ カード右端の四角ボタンで個人の背景色（白⇔黄色）を個別変更
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn-secondary" id="copyLineBtn">📋 LINE共有用コピー</button>
+                <button class="btn-primary" id="saveBoardImageBtn">📷 ボードを画像保存・共有</button>
                 <button class="btn-success" id="saveHistoryBtn">💾 この結果を履歴に保存（全端末同期）</button>
               </div>
             </div>
@@ -1110,7 +1126,7 @@
       <section class="tab-pane" id="tab-members">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🛡️ メンバー登録</div>
+            <div class="panel-title">🛡️ メンバー登録・実力数値管理（10段階評価・全端末自動同期）</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn-secondary btn-sm" id="exportJsonBtn">📤 JSON書き出し</button>
               <button class="btn-secondary btn-sm" id="importJsonBtn">📥 JSON復元</button>
@@ -1883,7 +1899,73 @@
       }
 
       // ==========================================
-      // Save to History (Cloud Synced) & LINE Share Text
+      // Save Board as Image / Share to LINE
+      // ==========================================
+      async function saveOrShareBoardImage() {
+        if (!currentResult) return;
+
+        const captureEl = document.getElementById("teamBoardCapture");
+        const saveImgBtn = document.getElementById("saveBoardImageBtn");
+
+        if (typeof html2canvas === "undefined") {
+          showToast("画像生成ライブラリの読み込み中です。数秒後にもう一度お試しください");
+          return;
+        }
+
+        // Clear any active swap highlight & hide color toggle squares cleanly for screenshot
+        swapSelection = null;
+        renderTeamResult();
+        captureEl.classList.add("capturing-mode");
+        saveImgBtn.disabled = true;
+        saveImgBtn.textContent = "⏳ 画像作成中...";
+
+        try {
+          const canvas = await html2canvas(captureEl, {
+            backgroundColor: "#1e293b",
+            scale: 2,
+            useCORS: true
+          });
+
+          const fileSuffix = (currentResult.termStartISO || getJSTTodayISO()).replace(/-/g, "");
+          const filename = `freaks-team-${fileSuffix}.png`;
+
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+          if (!blob) throw new Error("Blob conversion failed");
+
+          const file = new File([blob], filename, { type: "image/png" });
+
+          // Use Web Share API on mobile (allows sending directly to LINE)
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "上智大学フリークス チーム分け"
+            });
+            showToast("共有メニューを開きました");
+          } else {
+            // Fallback to direct image download on PC / Desktop browsers
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("チーム分けボードの画像を保存しました");
+          }
+        } catch (err) {
+          if (err && err.name !== "AbortError") {
+            showToast("画像の保存に失敗しました");
+          }
+        } finally {
+          captureEl.classList.remove("capturing-mode");
+          saveImgBtn.disabled = false;
+          saveImgBtn.textContent = "📷 ボードを画像保存・共有";
+        }
+      }
+
+      // ==========================================
+      // Save to History (Cloud Synced)
       // ==========================================
       async function saveCurrentToHistory() {
         if (!currentResult || currentResult.saved) return;
@@ -1907,31 +1989,6 @@
         if (ok) {
           showToast("履歴をクラウドに保存しました（全端末に反映されます）");
         }
-      }
-
-      function copyLineText() {
-        if (!currentResult) return;
-
-        const formatTeam = (label, team) => {
-          const h = team.filter(p => p.pos === "H").map(p => p.name);
-          const m = team.filter(p => p.pos === "M").map(p => p.name);
-          return `【${label}】(${team.length}名)\nH: ${h.join(" / ") || "なし"}\nM: ${m.join(" / ") || "なし"}`;
-        };
-
-        const text = [
-          `🥏 フリークス チーム分け`,
-          `期間: ${currentResult.termLabel}`,
-          "",
-          formatTeam("黒チーム", currentResult.black),
-          "",
-          formatTeam("白チーム", currentResult.white)
-        ].join("\n");
-
-        navigator.clipboard.writeText(text).then(() => {
-          showToast("LINE共有用テキストをコピーしました");
-        }).catch(() => {
-          showToast("コピーに失敗しました");
-        });
       }
 
       // ==========================================
@@ -2167,9 +2224,9 @@
         // Generate Teams
         document.getElementById("generateTeamsBtn").addEventListener("click", generateBalancedTeams);
 
-        // Save History & Copy LINE
+        // Save History & Save Board Image
         document.getElementById("saveHistoryBtn").addEventListener("click", saveCurrentToHistory);
-        document.getElementById("copyLineBtn").addEventListener("click", copyLineText);
+        document.getElementById("saveBoardImageBtn").addEventListener("click", saveOrShareBoardImage);
 
         // Clear History (Admin)
         document.getElementById("clearHistoryBtn").addEventListener("click", async () => {

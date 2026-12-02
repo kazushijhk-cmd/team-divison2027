@@ -89,8 +89,30 @@
     .auth-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .sync-badge.syncing {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .sync-badge.offline {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
     }
 
     .role-tag {
@@ -615,14 +637,12 @@
       user-select: none;
     }
 
-    /* Individual card background: White */
     .player-rect.card-white {
       background-color: #ffffff;
       border: 2px solid #cbd5e1;
       color: #0f172a;
     }
 
-    /* Individual card background: Yellow */
     .player-rect.card-yellow {
       background-color: #fef08a;
       border: 2px solid #eab308;
@@ -916,11 +936,13 @@
       <div class="brand-logo">UF</div>
       <div class="brand-title">
         <h1>上智大学フリークス チーム分け</h1>
-        <span>2週間ターム制 × 実力均等化 × 履歴シャッフル</span>
+        <span>2週間ターム制 × クラウド全端末同期</span>
       </div>
     </div>
 
     <div class="auth-bar">
+      <span class="sync-badge" id="syncStatusBadge">☁️ 同期済み</span>
+      <button class="btn-secondary btn-sm" id="refreshCloudBtn">🔄 最新に更新</button>
       <span class="role-tag" id="adminStatusTag">一般閲覧モード</span>
       <button class="btn-secondary btn-sm" id="lockAdminBtn" style="display: none;">🔒 管理者ロック</button>
     </div>
@@ -941,8 +963,8 @@
 
       <div class="sidebar-footer">
         <div>・運用サイクル: 2週間ごと更新</div>
-        <div>・個人カード背景: 白 / 黄色切替</div>
-        <div>・保存基準: 日本標準時 (JST)</div>
+        <div>・保存先: Cloudflare KV 共有</div>
+        <div>・基準時刻: 日本標準時 (JST)</div>
       </div>
     </nav>
 
@@ -1061,7 +1083,7 @@
               </div>
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button class="btn-secondary" id="copyLineBtn">📋 LINE共有用コピー</button>
-                <button class="btn-success" id="saveHistoryBtn">💾 この結果を履歴に保存</button>
+                <button class="btn-success" id="saveHistoryBtn">💾 この結果を履歴に保存（全端末同期）</button>
               </div>
             </div>
           </div>
@@ -1088,7 +1110,7 @@
       <section class="tab-pane" id="tab-members">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🛡️ メンバー登録（管理者専用）</div>
+            <div class="panel-title">🛡️ メンバー登録</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn-secondary btn-sm" id="exportJsonBtn">📤 JSON書き出し</button>
               <button class="btn-secondary btn-sm" id="importJsonBtn">📥 JSON復元</button>
@@ -1144,7 +1166,7 @@
       </p>
       <form id="passwordForm">
         <div class="form-group">
-          <label>パスワード</label>
+          <label>パスワード（初期値: freaks2026）</label>
           <input type="password" id="adminPassInput" placeholder="パスワードを入力..." required autocomplete="current-password" />
         </div>
         <div class="modal-actions">
@@ -1190,10 +1212,12 @@
       // ==========================================
       // Constants & Storage Keys
       // ==========================================
+      const API_ENDPOINT = "/api/data";
+
       const STORAGE_KEYS = {
-        MEMBERS: "freaks_team_divider_members_v1",
-        HISTORY: "freaks_team_divider_history_v1",
-        CARD_COLOR: "freaks_team_divider_card_color_v1"
+        MEMBERS: "freaks_team_divider_members_v2",
+        HISTORY: "freaks_team_divider_history_v2",
+        CARD_COLOR: "freaks_team_divider_card_color_v2"
       };
 
       const ADMIN_PASSCODE = "freaks2026";
@@ -1221,8 +1245,9 @@
       let history = [];
       let selectedIds = new Set();
       let isAdminUnlocked = false;
-      let defaultCardColor = "white"; // "white" or "yellow"
-      let individualCardColors = {}; // { [playerId]: "white" | "yellow" }
+      let verifiedPasscode = "";
+      let defaultCardColor = "white";
+      let individualCardColors = {};
       let currentResult = null;
       let swapSelection = null;
 
@@ -1317,7 +1342,7 @@
       }
 
       // ==========================================
-      // Toast Notification
+      // Toast & Sync Badge
       // ==========================================
       let toastTimer = null;
       function showToast(msg) {
@@ -1327,13 +1352,26 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           el.classList.remove("show");
-        }, 2600);
+        }, 2800);
+      }
+
+      function setSyncStatus(state, text) {
+        const badge = document.getElementById("syncStatusBadge");
+        badge.className = "sync-badge";
+        if (state === "syncing") badge.classList.add("syncing");
+        if (state === "offline") badge.classList.add("offline");
+        badge.textContent = text;
       }
 
       // ==========================================
-      // Persistence
+      // Cloud KV Sync & Local Fallback Persistence
       // ==========================================
-      function loadData() {
+      function saveLocalCache() {
+        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(members));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+      }
+
+      function loadLocalCache() {
         try {
           const rawMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
           members = rawMembers ? JSON.parse(rawMembers) : [...DEFAULT_MEMBERS];
@@ -1351,21 +1389,68 @@
         } catch {
           history = [];
         }
+      }
 
-        const savedColor = localStorage.getItem(STORAGE_KEYS.CARD_COLOR);
-        if (savedColor === "white" || savedColor === "yellow") {
-          defaultCardColor = savedColor;
+      async function fetchFromCloud(isManualRefresh = false) {
+        setSyncStatus("syncing", "🔄 同期中...");
+        try {
+          const res = await fetch(API_ENDPOINT, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+
+          if (Array.isArray(data.members) && data.members.length > 0) {
+            members = data.members;
+          } else if (members.length === 0) {
+            members = [...DEFAULT_MEMBERS];
+          }
+
+          if (Array.isArray(data.history)) {
+            history = data.history;
+          }
+
+          saveLocalCache();
+          selectedIds = new Set(members.map(m => m.id));
+          initTermDates();
+          renderParticipantGrid();
+          if (document.getElementById("tab-history").classList.contains("active")) renderHistory();
+          if (document.getElementById("tab-members").classList.contains("active")) renderMembersTable();
+
+          setSyncStatus("synced", "☁️ 同期済み");
+          if (isManualRefresh) showToast("クラウドから最新データを読み込みました");
+        } catch (err) {
+          setSyncStatus("offline", "⚠️ ローカル表示");
+          if (isManualRefresh) showToast("クラウド接続に失敗しました（ローカルデータ表示中）");
         }
-
-        members.forEach(m => selectedIds.add(m.id));
       }
 
-      function saveMembers() {
-        localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(members));
-      }
+      async function pushToCloud() {
+        saveLocalCache();
+        setSyncStatus("syncing", "🔄 保存中...");
+        try {
+          const res = await fetch(API_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Admin-Pass": verifiedPasscode || ADMIN_PASSCODE
+            },
+            body: JSON.stringify({
+              updatedAt: getJSTString(),
+              members,
+              history
+            })
+          });
 
-      function saveHistory() {
-        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+          if (!res.ok) {
+            throw new Error("Save failed: " + res.status);
+          }
+
+          setSyncStatus("synced", "☁️ 全端末同期済み");
+          return true;
+        } catch (err) {
+          setSyncStatus("offline", "⚠️ クラウド未反映");
+          showToast("クラウドへの保存に失敗しました（通信またはKV設定を確認してください）");
+          return false;
+        }
       }
 
       // ==========================================
@@ -1440,7 +1525,6 @@
         whiteBtn.classList.toggle("active-theme", color === "white");
         yellowBtn.classList.toggle("active-theme", color === "yellow");
 
-        // Apply to all currently rendered cards
         individualCardColors = {};
         if (currentResult) {
           currentResult.black.forEach(p => { individualCardColors[p.id] = color; });
@@ -1657,7 +1741,6 @@
           }
         }
 
-        // Sort display by position (H then M) and name (not revealing score order)
         const sortTeamForDisplay = (arr) => [...arr].sort((a, b) => {
           if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
           return a.name.localeCompare(b.name, "ja");
@@ -1673,7 +1756,6 @@
           saved: false
         };
 
-        // Reset individual card colors to current default
         individualCardColors = {};
         currentResult.black.forEach(p => { individualCardColors[p.id] = defaultCardColor; });
         currentResult.white.forEach(p => { individualCardColors[p.id] = defaultCardColor; });
@@ -1717,7 +1799,7 @@
           saveBtn.textContent = "✅ 履歴に保存済み";
           saveBtn.disabled = true;
         } else {
-          saveBtn.textContent = "💾 この結果を履歴に保存";
+          saveBtn.textContent = "💾 この結果を履歴に保存（全端末同期）";
           saveBtn.disabled = false;
         }
       }
@@ -1744,14 +1826,12 @@
             </span>
           `;
 
-          // Individual card color toggle button
           const colorBtn = card.querySelector(".card-color-toggle");
           colorBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             toggleSingleCardColor(p.id);
           });
 
-          // Card tap for swapping players
           card.addEventListener("click", () => handleRectClick(teamSide, p.id));
           container.appendChild(card);
         });
@@ -1803,9 +1883,9 @@
       }
 
       // ==========================================
-      // Save to History & LINE Share Text
+      // Save to History (Cloud Synced) & LINE Share Text
       // ==========================================
-      function saveCurrentToHistory() {
+      async function saveCurrentToHistory() {
         if (!currentResult || currentResult.saved) return;
 
         const record = {
@@ -1820,10 +1900,13 @@
         };
 
         history.unshift(record);
-        saveHistory();
         currentResult.saved = true;
         renderTeamResult();
-        showToast("履歴に保存しました（次回以降のシャッフルに反映されます）");
+
+        const ok = await pushToCloud();
+        if (ok) {
+          showToast("履歴をクラウドに保存しました（全端末に反映されます）");
+        }
       }
 
       function copyLineText() {
@@ -1915,11 +1998,11 @@
 
           const delBtn = card.querySelector(".del-hist-btn");
           if (delBtn) {
-            delBtn.addEventListener("click", () => {
-              if (!confirm("この履歴を削除しますか？")) return;
+            delBtn.addEventListener("click", async () => {
+              if (!confirm("この履歴を削除しますか？（全端末から削除されます）")) return;
               history.splice(index, 1);
-              saveHistory();
               renderHistory();
+              await pushToCloud();
               showToast("履歴を削除しました");
             });
           }
@@ -1960,13 +2043,13 @@
           `;
 
           tr.querySelector(".edit-m-btn").addEventListener("click", () => openEditMemberModal(m));
-          tr.querySelector(".del-m-btn").addEventListener("click", () => {
-            if (!confirm(`「${m.name}」をメンバー一覧から削除しますか？`)) return;
+          tr.querySelector(".del-m-btn").addEventListener("click", async () => {
+            if (!confirm(`「${m.name}」をメンバー一覧から削除しますか？（全端末に反映されます）`)) return;
             members = members.filter(item => item.id !== m.id);
             selectedIds.delete(m.id);
-            saveMembers();
             renderMembersTable();
             renderParticipantGrid();
+            await pushToCloud();
             showToast(`${m.name} を削除しました`);
           });
 
@@ -1998,6 +2081,11 @@
       // Event Listeners Setup
       // ==========================================
       function bindEvents() {
+        // Manual Refresh from Cloud
+        document.getElementById("refreshCloudBtn").addEventListener("click", () => {
+          fetchFromCloud(true);
+        });
+
         // Navigation
         document.querySelectorAll(".nav-item").forEach(btn => {
           btn.addEventListener("click", () => handleTabRequest(btn.dataset.tab));
@@ -2038,6 +2126,7 @@
           const passInput = document.getElementById("adminPassInput").value.trim();
           if (passInput === ADMIN_PASSCODE) {
             isAdminUnlocked = true;
+            verifiedPasscode = passInput;
             passwordModal.classList.remove("open");
             updateAdminUI();
             activateTabDOM("tab-members");
@@ -2050,6 +2139,7 @@
         // Lock Admin Button
         document.getElementById("lockAdminBtn").addEventListener("click", () => {
           isAdminUnlocked = false;
+          verifiedPasscode = "";
           updateAdminUI();
           renderHistory();
           showToast("管理者ロックをかけました");
@@ -2082,17 +2172,17 @@
         document.getElementById("copyLineBtn").addEventListener("click", copyLineText);
 
         // Clear History (Admin)
-        document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        document.getElementById("clearHistoryBtn").addEventListener("click", async () => {
           if (!isAdminUnlocked) return;
-          if (!confirm("保存されているすべてのチーム分け履歴を削除しますか？")) return;
+          if (!confirm("保存されているすべてのチーム分け履歴を削除しますか？（全端末から削除されます）")) return;
           history = [];
-          saveHistory();
           renderHistory();
+          await pushToCloud();
           showToast("履歴をすべて削除しました");
         });
 
         // Add Member Form (Admin)
-        document.getElementById("addMemberForm").addEventListener("submit", (e) => {
+        document.getElementById("addMemberForm").addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!isAdminUnlocked) return;
 
@@ -2115,14 +2205,14 @@
 
           members.push(newMember);
           selectedIds.add(newMember.id);
-          saveMembers();
 
           document.getElementById("newMemberName").value = "";
           document.getElementById("newMemberScore").value = "5";
 
           renderMembersTable();
           renderParticipantGrid();
-          showToast(`${name} を追加しました`);
+          const ok = await pushToCloud();
+          if (ok) showToast(`${name} を追加しました（全端末に反映済み）`);
         });
 
         // Edit Member Modal
@@ -2131,7 +2221,7 @@
           editModal.classList.remove("open");
         });
 
-        document.getElementById("saveEditMemberBtn").addEventListener("click", () => {
+        document.getElementById("saveEditMemberBtn").addEventListener("click", async () => {
           const id = document.getElementById("editMemberId").value;
           const name = document.getElementById("editMemberName").value.trim();
           const pos = document.getElementById("editMemberPos").value;
@@ -2152,13 +2242,14 @@
             target.name = name;
             target.pos = pos;
             target.score = score;
-            saveMembers();
             renderMembersTable();
             renderParticipantGrid();
-            showToast("メンバー情報を更新しました");
+            editModal.classList.remove("open");
+            const ok = await pushToCloud();
+            if (ok) showToast("メンバー情報を更新しました（全端末に反映済み）");
+          } else {
+            editModal.classList.remove("open");
           }
-
-          editModal.classList.remove("open");
         });
 
         // JSON Export / Import / Admin Reset
@@ -2187,7 +2278,7 @@
           if (!file) return;
 
           const reader = new FileReader();
-          reader.onload = (ev) => {
+          reader.onload = async (ev) => {
             try {
               const data = JSON.parse(ev.target.result);
               if (!Array.isArray(data.members)) {
@@ -2196,13 +2287,12 @@
               members = data.members;
               history = Array.isArray(data.history) ? data.history : [];
               selectedIds = new Set(members.map(m => m.id));
-              saveMembers();
-              saveHistory();
               initTermDates();
               renderMembersTable();
               renderParticipantGrid();
               renderHistory();
-              showToast("JSONからデータを復元しました");
+              const ok = await pushToCloud();
+              if (ok) showToast("JSONからデータを復元し、全端末に同期しました");
             } catch {
               showToast("JSONファイルの読み込みに失敗しました");
             }
@@ -2211,32 +2301,40 @@
           e.target.value = "";
         });
 
-        document.getElementById("adminResetAllBtn").addEventListener("click", () => {
+        document.getElementById("adminResetAllBtn").addEventListener("click", async () => {
           if (!isAdminUnlocked) return;
-          if (!confirm("メンバーと履歴をすべて初期データにリセットしますか？この操作は取り消せません。")) return;
+          if (!confirm("メンバーと履歴をすべて初期データにリセットしますか？（全端末がリセットされます）")) return;
 
           members = [...DEFAULT_MEMBERS];
           history = [];
           selectedIds = new Set(members.map(m => m.id));
-          saveMembers();
-          saveHistory();
           initTermDates();
           renderMembersTable();
           renderParticipantGrid();
           renderHistory();
-          showToast("初期データへリセットしました");
+          const ok = await pushToCloud();
+          if (ok) showToast("初期データへリセットしました（全端末同期済み）");
         });
       }
 
       // ==========================================
       // Initialize App
       // ==========================================
-      loadData();
+      const savedColor = localStorage.getItem(STORAGE_KEYS.CARD_COLOR);
+      if (savedColor === "white" || savedColor === "yellow") {
+        defaultCardColor = savedColor;
+      }
+
+      loadLocalCache();
+      members.forEach(m => selectedIds.add(m.id));
       initTermDates();
       updateAdminUI();
       setAllCardsColor(defaultCardColor);
       renderParticipantGrid();
       bindEvents();
+
+      // Load latest shared state from Cloudflare KV
+      fetchFromCloud(false);
     })();
   </script>
 </body>

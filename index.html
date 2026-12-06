@@ -199,6 +199,12 @@
       font-size: 12px;
     }
 
+    .btn-xs {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+
     /* Layout Container */
     .app-container {
       display: flex;
@@ -527,7 +533,6 @@
       overflow: hidden;
     }
 
-    /* Capture target area (Clean image without action buttons) */
     .team-board-capture {
       background-color: var(--bg-panel);
       padding: 20px;
@@ -715,7 +720,6 @@
       background-color: #ffffff;
     }
 
-    /* Hide toggle buttons during screenshot capture */
     .capturing-mode .card-color-toggle {
       display: none !important;
     }
@@ -734,6 +738,80 @@
     .swap-hint {
       font-size: 12px;
       color: var(--text-muted);
+    }
+
+    /* Manual History Entry Box */
+    .manual-history-box {
+      background: var(--bg-main);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .manual-assign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .manual-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .manual-member-row.assigned-black {
+      border-color: #94a3b8;
+      background: rgba(2, 6, 23, 0.85);
+    }
+
+    .manual-member-row.assigned-white {
+      border-color: #f8fafc;
+      background: rgba(248, 250, 252, 0.14);
+    }
+
+    .manual-assign-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .assign-btn-black {
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+
+    .assign-btn-black.active {
+      background: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    .assign-btn-white {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .assign-btn-white.active {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #eab308;
     }
 
     /* Member Table (Admin Only) */
@@ -1033,7 +1111,6 @@
         <!-- Result Board -->
         <div id="teamResultArea" style="display: none;">
           <div class="team-board-outer">
-            <!-- Capture Area for Screenshot / Image Export -->
             <div class="team-board-capture" id="teamBoardCapture">
               <div class="board-top-bar">
                 <div class="board-title">
@@ -1092,7 +1169,6 @@
               </div>
             </div>
 
-            <!-- Action Bar (Excluded from screenshot image) -->
             <div class="board-actions">
               <div class="swap-hint" id="swapHintText">
                 💡 ヒント: 2人のカードを順番にタップでメンバー入替 ／ カード右端の四角ボタンで個人の背景色（白⇔黄色）を個別変更
@@ -1111,10 +1187,37 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title">📜 チーム分け履歴（2週間タームごとの記録）</div>
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn-primary btn-sm" id="toggleManualHistoryBtn">＋ 過去の2チームを手動入力</button>
               <button class="btn-danger btn-sm" id="clearHistoryBtn" style="display: none;">履歴を全削除</button>
             </div>
           </div>
+
+          <!-- Manual Past History Entry Form -->
+          <div class="manual-history-box" id="manualHistoryBox" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <strong style="font-size: 14px; color: var(--accent);">✍️ 過去のチーム分けを手動で履歴に登録</strong>
+              <button type="button" class="btn-secondary btn-xs" id="resetManualAssignBtn">振り分けリセット</button>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px;">
+              <label style="font-weight: 700; color: var(--text-muted);">対象期間:</label>
+              <input type="date" id="manualStartDate" />
+              <span>〜</span>
+              <input type="date" id="manualEndDate" />
+              <span id="manualAssignSummary" style="margin-left: auto; font-weight: 700; color: var(--accent);">
+                黒: 0名 / 白: 0名
+              </span>
+            </div>
+
+            <div class="manual-assign-grid" id="manualAssignGrid"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+              <button type="button" class="btn-secondary btn-sm" id="closeManualHistoryBtn">閉じる</button>
+              <button type="button" class="btn-success btn-sm" id="saveManualHistoryBtn">💾 この過去データを履歴に保存</button>
+            </div>
+          </div>
+
           <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
             ※「履歴に保存」された直近のタームデータを参照し、同じペアが連続して同じチームにならないようペナルティ計算を行います。
           </p>
@@ -1178,7 +1281,7 @@
     <div class="modal">
       <h3>🔒 管理者パスワード入力</h3>
       <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
-        「メンバー一覧」を開くには管理者パスワードを入力してください。
+        「メンバー一覧（実力数値の閲覧・編集）」を開くには管理者パスワードを入力してください。
       </p>
       <form id="passwordForm">
         <div class="form-group">
@@ -1238,7 +1341,6 @@
 
       const ADMIN_PASSCODE = "freaks2026";
 
-      // Generic Initial Sample Members (10-point scale)
       const DEFAULT_MEMBERS = [
         { id: "m1", name: "メンバー1", pos: "H", score: 9 },
         { id: "m2", name: "メンバー2", pos: "M", score: 8 },
@@ -1266,6 +1368,7 @@
       let individualCardColors = {};
       let currentResult = null;
       let swapSelection = null;
+      let manualAssignments = {}; // { [memberId]: "black" | "white" }
 
       // ==========================================
       // JST Date & Bi-weekly Utility
@@ -1325,6 +1428,12 @@
         startInput.value = defaultStart;
         endInput.value = addDaysISO(defaultStart, 13);
         updateTermDurationBadge();
+
+        // Also initialize manual past history dates (2 weeks prior to today)
+        const manualEnd = addDaysISO(getJSTTodayISO(), -1);
+        const manualStart = addDaysISO(manualEnd, -13);
+        document.getElementById("manualStartDate").value = manualStart;
+        document.getElementById("manualEndDate").value = manualEnd;
       }
 
       function updateTermDurationBadge() {
@@ -1428,6 +1537,7 @@
           selectedIds = new Set(members.map(m => m.id));
           initTermDates();
           renderParticipantGrid();
+          renderManualAssignGrid();
           if (document.getElementById("tab-history").classList.contains("active")) renderHistory();
           if (document.getElementById("tab-members").classList.contains("active")) renderMembersTable();
 
@@ -1525,7 +1635,10 @@
           pane.classList.toggle("active", pane.id === tabId);
         });
 
-        if (tabId === "tab-history") renderHistory();
+        if (tabId === "tab-history") {
+          renderManualAssignGrid();
+          renderHistory();
+        }
         if (tabId === "tab-members") renderMembersTable();
       }
 
@@ -1912,7 +2025,6 @@
           return;
         }
 
-        // Clear any active swap highlight & hide color toggle squares cleanly for screenshot
         swapSelection = null;
         renderTeamResult();
         captureEl.classList.add("capturing-mode");
@@ -1934,7 +2046,6 @@
 
           const file = new File([blob], filename, { type: "image/png" });
 
-          // Use Web Share API on mobile (allows sending directly to LINE)
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
@@ -1942,7 +2053,6 @@
             });
             showToast("共有メニューを開きました");
           } else {
-            // Fallback to direct image download on PC / Desktop browsers
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -1992,6 +2102,104 @@
       }
 
       // ==========================================
+      // Manual Past History Entry UI & Logic
+      // ==========================================
+      function renderManualAssignGrid() {
+        const grid = document.getElementById("manualAssignGrid");
+        if (!grid) return;
+
+        const sorted = [...members].sort((a, b) => {
+          if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
+          return a.name.localeCompare(b.name, "ja");
+        });
+
+        grid.innerHTML = "";
+        sorted.forEach(m => {
+          const team = manualAssignments[m.id] || null;
+          const row = document.createElement("div");
+          row.className = `manual-member-row ${team === "black" ? "assigned-black" : team === "white" ? "assigned-white" : ""}`;
+
+          row.innerHTML = `
+            <span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              ${escapeHtml(m.name)} <small style="color: var(--text-muted);">(${m.pos})</small>
+            </span>
+            <div class="manual-assign-btns">
+              <button type="button" class="btn-xs assign-btn-black ${team === "black" ? "active" : ""}">黒</button>
+              <button type="button" class="btn-xs assign-btn-white ${team === "white" ? "active" : ""}">白</button>
+            </div>
+          `;
+
+          row.querySelector(".assign-btn-black").addEventListener("click", () => {
+            manualAssignments[m.id] = manualAssignments[m.id] === "black" ? null : "black";
+            renderManualAssignGrid();
+          });
+
+          row.querySelector(".assign-btn-white").addEventListener("click", () => {
+            manualAssignments[m.id] = manualAssignments[m.id] === "white" ? null : "white";
+            renderManualAssignGrid();
+          });
+
+          grid.appendChild(row);
+        });
+
+        updateManualAssignSummary();
+      }
+
+      function updateManualAssignSummary() {
+        const blackCount = Object.values(manualAssignments).filter(v => v === "black").length;
+        const whiteCount = Object.values(manualAssignments).filter(v => v === "white").length;
+        const summaryEl = document.getElementById("manualAssignSummary");
+        if (summaryEl) {
+          summaryEl.textContent = `黒: ${blackCount}名 / 白: ${whiteCount}名`;
+        }
+      }
+
+      async function saveManualPastHistory() {
+        const blackMembers = members
+          .filter(m => manualAssignments[m.id] === "black")
+          .map(m => ({ id: m.id, name: m.name, pos: m.pos }));
+        const whiteMembers = members
+          .filter(m => manualAssignments[m.id] === "white")
+          .map(m => ({ id: m.id, name: m.name, pos: m.pos }));
+
+        if (blackMembers.length === 0 || whiteMembers.length === 0) {
+          showToast("黒チームと白チームの両方に1名以上割り当ててください");
+          return;
+        }
+
+        const sortTeamForDisplay = (arr) => arr.sort((a, b) => {
+          if (a.pos !== b.pos) return a.pos === "H" ? -1 : 1;
+          return a.name.localeCompare(b.name, "ja");
+        });
+
+        const s = document.getElementById("manualStartDate").value;
+        const e = document.getElementById("manualEndDate").value;
+        const termLabel = (s || e) ? `${formatSlashDate(s)} 〜 ${formatSlashDate(e)}` : "過去記録（手動入力）";
+
+        const record = {
+          id: "hist_" + Date.now(),
+          termLabel,
+          termStartISO: s || "",
+          termEndISO: e || "",
+          createdAt: `${getJSTString()} (手動登録)`,
+          black: sortTeamForDisplay(blackMembers),
+          white: sortTeamForDisplay(whiteMembers),
+          cardColors: {}
+        };
+
+        history.unshift(record);
+        manualAssignments = {};
+        renderManualAssignGrid();
+        renderHistory();
+        document.getElementById("manualHistoryBox").style.display = "none";
+
+        const ok = await pushToCloud();
+        if (ok) {
+          showToast("過去のチーム分けを履歴に保存し、全端末に同期しました");
+        }
+      }
+
+      // ==========================================
       // Render History Tab (No Score Shown)
       // ==========================================
       function renderHistory() {
@@ -2017,7 +2225,7 @@
               <div>
                 <strong style="color: var(--accent);">#${history.length - index}</strong>
                 <span style="margin-left: 8px; font-weight: 700;">${termDisplay}</span>
-                <span style="margin-left: 8px; font-size: 12px; color: var(--text-muted);">(作成: ${escapeHtml(entry.createdAt)})</span>
+                <span style="margin-left: 8px; font-size: 12px; color: var(--text-muted);">(登録: ${escapeHtml(entry.createdAt)})</span>
               </div>
               <div style="display: flex; gap: 6px;">
                 <button class="btn-secondary btn-sm load-hist-btn">ボードに再表示</button>
@@ -2104,8 +2312,10 @@
             if (!confirm(`「${m.name}」をメンバー一覧から削除しますか？（全端末に反映されます）`)) return;
             members = members.filter(item => item.id !== m.id);
             selectedIds.delete(m.id);
+            delete manualAssignments[m.id];
             renderMembersTable();
             renderParticipantGrid();
+            renderManualAssignGrid();
             await pushToCloud();
             showToast(`${m.name} を削除しました`);
           });
@@ -2171,6 +2381,33 @@
           updateTermDurationBadge();
           showToast(`次の2週間（${getCurrentTermLabel()}）に切り替えました`);
         });
+
+        // Manual History Entry Toggle & Actions
+        const manualBox = document.getElementById("manualHistoryBox");
+        document.getElementById("toggleManualHistoryBtn").addEventListener("click", () => {
+          const isHidden = manualBox.style.display === "none";
+          manualBox.style.display = isHidden ? "block" : "none";
+          if (isHidden) renderManualAssignGrid();
+        });
+
+        document.getElementById("closeManualHistoryBtn").addEventListener("click", () => {
+          manualBox.style.display = "none";
+        });
+
+        document.getElementById("resetManualAssignBtn").addEventListener("click", () => {
+          manualAssignments = {};
+          renderManualAssignGrid();
+        });
+
+        const manualStartInput = document.getElementById("manualStartDate");
+        const manualEndInput = document.getElementById("manualEndDate");
+        manualStartInput.addEventListener("change", () => {
+          if (manualStartInput.value) {
+            manualEndInput.value = addDaysISO(manualStartInput.value, 13);
+          }
+        });
+
+        document.getElementById("saveManualHistoryBtn").addEventListener("click", saveManualPastHistory);
 
         // Password Modal for Members Tab
         const passwordModal = document.getElementById("passwordModal");
@@ -2268,6 +2505,7 @@
 
           renderMembersTable();
           renderParticipantGrid();
+          renderManualAssignGrid();
           const ok = await pushToCloud();
           if (ok) showToast(`${name} を追加しました（全端末に反映済み）`);
         });
@@ -2301,6 +2539,7 @@
             target.score = score;
             renderMembersTable();
             renderParticipantGrid();
+            renderManualAssignGrid();
             editModal.classList.remove("open");
             const ok = await pushToCloud();
             if (ok) showToast("メンバー情報を更新しました（全端末に反映済み）");
@@ -2347,6 +2586,7 @@
               initTermDates();
               renderMembersTable();
               renderParticipantGrid();
+              renderManualAssignGrid();
               renderHistory();
               const ok = await pushToCloud();
               if (ok) showToast("JSONからデータを復元し、全端末に同期しました");
@@ -2368,6 +2608,7 @@
           initTermDates();
           renderMembersTable();
           renderParticipantGrid();
+          renderManualAssignGrid();
           renderHistory();
           const ok = await pushToCloud();
           if (ok) showToast("初期データへリセットしました（全端末同期済み）");
@@ -2388,6 +2629,7 @@
       updateAdminUI();
       setAllCardsColor(defaultCardColor);
       renderParticipantGrid();
+      renderManualAssignGrid();
       bindEvents();
 
       // Load latest shared state from Cloudflare KV
